@@ -11,6 +11,12 @@ const GRUPOS = [
     itens: [{ href: '/operacoes', label: 'Operações', icon: 'anchor' as const, match: ['/operacoes'] }],
   },
   {
+    titulo: 'Operações / Combustível',
+    itens: [
+      { href: '/combustivel', label: 'Combustíveis', icon: 'anchor' as const, match: ['/combustivel'] },
+    ],
+  },
+  {
     titulo: 'Módulo local',
     itens: [
       // { href: '/operations', label: 'Descargas de navio', icon: 'ship' as const, match: ['/operations', '/discharges'] },

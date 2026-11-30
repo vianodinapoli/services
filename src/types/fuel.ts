@@ -1,0 +1,69 @@
+export interface Tanque {
+  id: number;
+  nome: string;
+  owner?: string | null;
+  stock_atual: number;
+  capacidade: number;
+  percentagem: number;
+}
+
+export type TipoMovimento = 'SAÍDA' | 'ENTRADA';
+
+export interface MovimentoCombustivel {
+  id: number;
+  tipo: TipoMovimento;
+  date: string;
+  ident: string | null;
+  company: string | null;
+  quantity: number | string;
+  driver: string | null;
+  operator: string | null;
+  start_counter: number | string | null;
+  end_counter: number | string | null;
+  tanque: string | null;
+  created_at: string | null;
+}
+
+export interface ResumoCombustivel {
+  saidas: number;
+  entradas: number;
+  registos: number;
+}
+
+export interface FuelIndexResponse {
+  tanques: Tanque[];
+  movimentos: MovimentoCombustivel[];
+  resumo: ResumoCombustivel;
+  empresas: string[];
+}
+
+export interface FuelFiltros {
+  data?: string;
+  tipo?: 'todos' | 'saidas' | 'entradas';
+  tank_id?: number | '';
+  company?: string;
+  q?: string;
+}
+
+export interface StoreSaidaPayload {
+  tank_id: number;
+  date: string;
+  plate: string;
+  start_counter: number;
+  end_counter: number;
+  company?: string;
+  driver?: string;
+}
+
+export interface StoreEntradaPayload {
+  tank_id: number;
+  date: string;
+  quantity: number;
+  supplier?: string;
+}
+
+export interface FuelMutateResponse {
+  success: boolean;
+  message: string;
+  tanques: Tanque[];
+}
