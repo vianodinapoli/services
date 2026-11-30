@@ -555,12 +555,12 @@ export default function CombustivelPage() {
           </div>
 
           <div className="max-h-[55vh] overflow-auto lg:max-h-[calc(100vh-18rem)]">
-            <table className="w-full border-collapse text-left text-sm">
+            <table className="w-full whitespace-nowrap border-collapse text-left text-sm">
               <thead className="sticky top-0 z-10 bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500">
                 <tr>
                   <th className="px-3 py-2.5 font-semibold">Tipo</th>
                   <th className="px-3 py-2.5 font-semibold">Tanque</th>
-                  <th className="px-3 py-2.5 font-semibold">Matrícula / Fornecedor</th>
+                  <th className="px-3 py-2.5 font-semibold">Matrícula / ID / KM</th>
                   <th className="px-3 py-2.5 font-semibold">Empresa</th>
                   <th className="px-3 py-2.5 font-semibold">Motorista</th>
                   <th className="px-3 py-2.5 text-right font-semibold">Litros</th>
@@ -595,9 +595,13 @@ export default function CombustivelPage() {
                       <td className="px-3 py-3 font-semibold text-gray-900">
                         {m.ident || '-'}
                         {m.km != null && (
-                          <div className="text-[11px] font-normal text-gray-500">{fmtNum(m.km)} km</div>
+                          <span className="ml-2 text-[11px] font-normal text-gray-500">· {fmtNum(m.km)} km</span>
                         )}
-                        {m.notes && <div className="text-[11px] font-normal italic text-gray-500">{m.notes}</div>}
+                        {m.notes && (
+                          <div className="mt-0.5 max-w-[220px] whitespace-normal text-[11px] font-normal italic text-gray-500">
+                            {m.notes}
+                          </div>
+                        )}
                       </td>
                       <td className="px-3 py-3 text-gray-700">{m.company || '-'}</td>
                       <td className="px-3 py-3 text-gray-700">{m.driver || '-'}</td>

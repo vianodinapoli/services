@@ -55,6 +55,8 @@ export default function CombustivelPage() {
   const [endCounter, setEndCounter] = useState<string>('');
   const [company, setCompany] = useState<string>('');
   const [driver, setDriver] = useState<string>('');
+  const [km, setKm] = useState<string>('');
+  const [notas, setNotas] = useState<string>('');
 
   // Modal / formulário de entrada (atesto)
   const [modalAtesto, setModalAtesto] = useState<boolean>(false);
@@ -151,6 +153,13 @@ export default function CombustivelPage() {
       return;
     }
 
+    // Km da viatura é opcional, mas se for preenchido tem de ser válido
+    const kmNum = km.trim() === '' ? undefined : Number(km);
+    if (kmNum !== undefined && (Number.isNaN(kmNum) || kmNum < 0)) {
+      setErro('Indique um valor de km válido.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = await postSaida(
@@ -162,6 +171,8 @@ export default function CombustivelPage() {
           end_counter: fim,
           company: company.trim() || undefined,
           driver: driver.trim() || undefined,
+          km: kmNum,
+          notes: notas.trim() || undefined,
         },
         token || undefined
       );
@@ -170,6 +181,8 @@ export default function CombustivelPage() {
       setStartCounter('');
       setEndCounter('');
       setDriver('');
+      setKm('');
+      setNotas('');
       await carregar(filtros, token || undefined);
     } catch (e: unknown) {
       setErro(e instanceof Error ? e.message : 'Erro ao registar abastecimento.');
@@ -434,6 +447,33 @@ export default function CombustivelPage() {
             </div>
           </div>
 
+          <div className="grid grid-cols-5 gap-3">
+            <div className="col-span-2">
+              <label className={labelCls}>Km da viatura</label>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="0"
+                step="1"
+                placeholder="Km atual"
+                value={km}
+                onChange={(e) => setKm(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <div className="col-span-3">
+              <label className={labelCls}>Nota</label>
+              <input
+                type="text"
+                maxLength={255}
+                placeholder="Opcional"
+                value={notas}
+                onChange={(e) => setNotas(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
           <button
             type="submit"
             disabled={submitting || tanques.length === 0 || !tankSaida}
@@ -515,7 +555,7 @@ export default function CombustivelPage() {
           </div>
 
           <div className="max-h-[55vh] overflow-auto lg:max-h-[calc(100vh-18rem)]">
-            <table className="w-full border-collapse text-left text-sm">
+            <table className="w-full whitespace-nowrap border-collapse text-left text-sm">
               <thead className="sticky top-0 z-10 bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500">
                 <tr>
                   <th className="px-3 py-2.5 font-semibold">Tipo</th>
@@ -552,7 +592,20 @@ export default function CombustivelPage() {
                         </span>
                       </td>
                       <td className="px-3 py-3 text-gray-700">{m.tanque || '-'}</td>
-                      <td className="px-3 py-3 font-semibold text-gray-900">{m.ident || '-'}</td>
+                      <td className="px-3 py-3 font-semibold text-gray-900">
+                        {m.ident || '-'}
+                        {m.km != null && (
+                          <span className="ml-2 text-[11px] font-normal text-gray-500">· {fmtNum(m.km)} km</span>
+                        )}
+                        {m.notes && (
+                          <span
+                            className="ml-2 inline-block max-w-[160px] truncate align-bottom text-[11px] font-normal italic text-gray-500"
+                            title={m.notes}
+                          >
+                            · {m.notes}
+                          </span>
+                        )}
+                      </td>
                       <td className="px-3 py-3 text-gray-700">{m.company || '-'}</td>
                       <td className="px-3 py-3 text-gray-700">{m.driver || '-'}</td>
                       <td className="px-3 py-3 text-right font-bold tabular-nums text-gray-900">
