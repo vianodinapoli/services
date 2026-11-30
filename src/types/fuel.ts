@@ -20,6 +20,8 @@ export interface MovimentoCombustivel {
   operator: string | null;
   start_counter: number | string | null;
   end_counter: number | string | null;
+  km?: number | string | null;
+  notes?: string | null;
   tanque: string | null;
   created_at: string | null;
 }
@@ -53,6 +55,8 @@ export interface StoreSaidaPayload {
   end_counter: number;
   company?: string;
   driver?: string;
+  km?: number;
+  notes?: string;
 }
 
 export interface StoreEntradaPayload {

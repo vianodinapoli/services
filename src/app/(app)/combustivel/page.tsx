@@ -55,6 +55,8 @@ export default function CombustivelPage() {
   const [endCounter, setEndCounter] = useState<string>('');
   const [company, setCompany] = useState<string>('');
   const [driver, setDriver] = useState<string>('');
+  const [km, setKm] = useState<string>('');
+  const [notas, setNotas] = useState<string>('');
 
   // Modal / formulário de entrada (atesto)
   const [modalAtesto, setModalAtesto] = useState<boolean>(false);
@@ -82,7 +84,8 @@ export default function CombustivelPage() {
       setResumo(res.resumo || { saidas: 0, entradas: 0, registos: 0 });
       setEmpresas(res.empresas || []);
       if (res.tanques?.length) {
-        setTankSaida((prev) => prev || String(res.tanques[0].id));
+        // Saída: só pré-seleciona um tanque que tenha stock; se todos estiverem a 0, fica por indicar.
+        setTankSaida((prev) => prev || String(res.tanques.find((t) => Number(t.stock_atual) > 0)?.id ?? ''));
         setTankEntrada((prev) => prev || String(res.tanques[0].id));
       }
     } catch (e: unknown) {
@@ -104,6 +107,17 @@ export default function CombustivelPage() {
     return () => clearTimeout(t);
   }, [sucesso]);
 
+  // Se o tanque escolhido para saída ficar a 0 L, a seleção é limpa e o operador tem de indicar outro tanque.
+  const tanqueSaida = useMemo(() => tanques.find((t) => String(t.id) === tankSaida), [tanques, tankSaida]);
+  const tanqueSaidaVazio = !!tanqueSaida && Number(tanqueSaida.stock_atual) <= 0;
+
+  useEffect(() => {
+    if (tanqueSaidaVazio && tanqueSaida) {
+      setTankSaida('');
+      setErro(`O tanque ${tanqueSaida.nome} está a 0 L. Indique outro tanque com stock para abastecer.`);
+    }
+  }, [tanqueSaidaVazio, tanqueSaida]);
+
   const totalLitros = useMemo(() => {
     const ini = parseFloat(startCounter);
     const fim = parseFloat(endCounter);
@@ -120,12 +134,29 @@ export default function CombustivelPage() {
     const ini = Number(startCounter);
     const fim = Number(endCounter);
 
-    if (!tId || !plate.trim() || Number.isNaN(ini) || Number.isNaN(fim)) {
-      setErro('Preencha o tanque, a matrícula e os contadores inicial e final.');
+    if (!tId) {
+      setErro('Indique o tanque de onde está a abastecer.');
+      return;
+    }
+    const tanqueEscolhido = tanques.find((t) => t.id === tId);
+    if (!tanqueEscolhido || Number(tanqueEscolhido.stock_atual) <= 0) {
+      setTankSaida('');
+      setErro(`O tanque ${tanqueEscolhido?.nome ?? ''} está a 0 L. Indique outro tanque com stock para abastecer.`);
+      return;
+    }
+    if (!plate.trim() || Number.isNaN(ini) || Number.isNaN(fim)) {
+      setErro('Preencha a matrícula e os contadores inicial e final.');
       return;
     }
     if (fim <= ini) {
       setErro('O contador final tem de ser maior que o inicial.');
+      return;
+    }
+
+    // Km da viatura é opcional, mas se for preenchido tem de ser válido
+    const kmNum = km.trim() === '' ? undefined : Number(km);
+    if (kmNum !== undefined && (Number.isNaN(kmNum) || kmNum < 0)) {
+      setErro('Indique um valor de km válido.');
       return;
     }
 
@@ -140,6 +171,8 @@ export default function CombustivelPage() {
           end_counter: fim,
           company: company.trim() || undefined,
           driver: driver.trim() || undefined,
+          km: kmNum,
+          notes: notas.trim() || undefined,
         },
         token || undefined
       );
@@ -148,6 +181,8 @@ export default function CombustivelPage() {
       setStartCounter('');
       setEndCounter('');
       setDriver('');
+      setKm('');
+      setNotas('');
       await carregar(filtros, token || undefined);
     } catch (e: unknown) {
       setErro(e instanceof Error ? e.message : 'Erro ao registar abastecimento.');
@@ -199,7 +234,7 @@ export default function CombustivelPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-4 p-3 md:p-5">
+    <div className="mx-auto max-w-[1400px] space-y-3 p-3 md:p-5">
       {/* Cabeçalho */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
@@ -257,55 +292,58 @@ export default function CombustivelPage() {
 
       {/* Tanques (compactos; toque para escolher a origem) */}
       {!loading && tanques.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-300 bg-white px-4 py-5 text-center">
-          <p className="text-sm text-gray-600">Ainda não há tanques registados.</p>
-          <p className="text-xs text-gray-500">
-            Peça à central para criar o tanque e depois toque em Atualizar.
+        <div className="rounded-xl border border-dashed border-gray-300 bg-white px-3 py-3 text-center">
+          <p className="text-sm text-gray-600">
+            Ainda não há tanques registados. Peça à central para criar o tanque e toque em Atualizar.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-4">
+        <div className="-mx-3 flex snap-x gap-2 overflow-x-auto px-3 pb-1 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 xl:grid-cols-4">
           {tanques.map((t) => {
             const pct = Math.max(0, Math.min(100, Number(t.percentagem || 0)));
             const baixo = pct < 20;
             const selecionado = String(t.id) === tankSaida;
+            const vazio = Number(t.stock_atual) <= 0;
             return (
               <button
                 type="button"
                 key={t.id}
                 onClick={() => setTankSaida(String(t.id))}
-                className={`rounded-xl border bg-white p-3 text-left shadow-xs transition active:scale-[0.98] ${
+                disabled={vazio}
+                title={vazio ? 'Tanque a 0 L: não é possível abastecer' : t.owner || undefined}
+                className={`min-w-[140px] shrink-0 snap-start rounded-lg border bg-white px-2.5 py-1.5 text-left transition active:scale-[0.98] md:min-w-0 ${
+                  vazio ? 'cursor-not-allowed opacity-50' : ''
+                } ${
                   selecionado
                     ? 'border-emerald-500 ring-2 ring-emerald-500/30'
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                  <span className="truncate text-[10px] font-bold uppercase tracking-wider text-gray-500">
                     {t.nome}
                   </span>
-                  <span className={`text-sm font-bold ${baixo ? 'text-red-600' : 'text-emerald-600'}`}>
+                  <span className={`text-xs font-bold ${baixo ? 'text-red-600' : 'text-emerald-600'}`}>
                     {fmtNum(pct, 0)}%
                   </span>
                 </div>
-                <div className="mt-0.5 text-sm font-semibold text-gray-900">
+                <div className="text-xs font-semibold text-gray-900">
                   {fmtNum(t.stock_atual)}
                   <span className="font-normal text-gray-400"> / {fmtNum(t.capacidade)} L</span>
                 </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+                <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-gray-100">
                   <div
-                    className={`h-full rounded-full transition-all ${baixo ? 'bg-red-500' : 'bg-emerald-500'}`}
+                    className={`h-full rounded-full ${baixo ? 'bg-red-500' : 'bg-emerald-500'}`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-                {t.owner && <div className="mt-1.5 truncate text-[11px] text-gray-400">{t.owner}</div>}
               </button>
             );
           })}
         </div>
       )}
 
-      {/* Formulário (esquerda) + Movimentos (direita) */}
+      {/* Formulário (esquerda) + Movimentos (direita). */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Registar abastecimento */}
         <form
@@ -319,11 +357,15 @@ export default function CombustivelPage() {
           <div>
             <label className={labelCls}>Tanque de origem</label>
             <select value={tankSaida} onChange={(e) => setTankSaida(e.target.value)} className={inputCls}>
-              {tanques.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.nome} ({fmtNum(t.stock_atual)} L)
-                </option>
-              ))}
+              <option value="">Selecione o tanque...</option>
+              {tanques.map((t) => {
+                const vazio = Number(t.stock_atual) <= 0;
+                return (
+                  <option key={t.id} value={t.id} disabled={vazio}>
+                    {t.nome} ({fmtNum(t.stock_atual)} L){vazio ? ' - vazio' : ''}
+                  </option>
+                );
+              })}
             </select>
           </div>
 
@@ -405,9 +447,36 @@ export default function CombustivelPage() {
             </div>
           </div>
 
+          <div className="grid grid-cols-5 gap-3">
+            <div className="col-span-2">
+              <label className={labelCls}>Km da viatura</label>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="0"
+                step="1"
+                placeholder="Km atual"
+                value={km}
+                onChange={(e) => setKm(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <div className="col-span-3">
+              <label className={labelCls}>Nota</label>
+              <input
+                type="text"
+                maxLength={255}
+                placeholder="Opcional"
+                value={notas}
+                onChange={(e) => setNotas(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
           <button
             type="submit"
-            disabled={submitting || tanques.length === 0}
+            disabled={submitting || tanques.length === 0 || !tankSaida}
             className="h-12 w-full rounded-xl bg-emerald-600 text-base font-bold text-white shadow-xs active:scale-[0.99] hover:bg-emerald-700 disabled:opacity-50"
           >
             {submitting ? 'A guardar...' : 'Confirmar saída'}
@@ -485,7 +554,7 @@ export default function CombustivelPage() {
             </div>
           </div>
 
-          <div className="max-h-[55vh] overflow-auto lg:max-h-[calc(100vh-22rem)]">
+          <div className="max-h-[55vh] overflow-auto lg:max-h-[calc(100vh-18rem)]">
             <table className="w-full border-collapse text-left text-sm">
               <thead className="sticky top-0 z-10 bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500">
                 <tr>
@@ -523,7 +592,13 @@ export default function CombustivelPage() {
                         </span>
                       </td>
                       <td className="px-3 py-3 text-gray-700">{m.tanque || '-'}</td>
-                      <td className="px-3 py-3 font-semibold text-gray-900">{m.ident || '-'}</td>
+                      <td className="px-3 py-3 font-semibold text-gray-900">
+                        {m.ident || '-'}
+                        {m.km != null && (
+                          <div className="text-[11px] font-normal text-gray-500">{fmtNum(m.km)} km</div>
+                        )}
+                        {m.notes && <div className="text-[11px] font-normal italic text-gray-500">{m.notes}</div>}
+                      </td>
                       <td className="px-3 py-3 text-gray-700">{m.company || '-'}</td>
                       <td className="px-3 py-3 text-gray-700">{m.driver || '-'}</td>
                       <td className="px-3 py-3 text-right font-bold tabular-nums text-gray-900">
