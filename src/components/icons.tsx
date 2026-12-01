@@ -1,4 +1,6 @@
 const P: Record<string, string> = {
+  fuel: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+  inbox: 'M3 13h5l2 3h4l2-3h5 M5 5h14l2 8v6H3v-6z',
   ship: 'M3 17l2 3h14l2-3-9-3-9 3z M6 14V9h12v5 M10 9V5h4v4',
   box: 'M21 8l-9-5-9 5v8l9 5 9-5V8z M3 8l9 5 9-5 M12 13v8',
   anchor: 'M12 7v14 M5 12H3a9 9 0 0 0 18 0h-2 M8 12h8 M10 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0',

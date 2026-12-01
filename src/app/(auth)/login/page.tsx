@@ -74,7 +74,7 @@ export default function LoginPage() {
 
       if (res.ok) {
         setRedirecting(true);
-        router.push('/operacoes');
+        router.push('/');
         router.refresh();
         return;
       }

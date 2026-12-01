@@ -79,6 +79,8 @@ export async function POST(req: Request) {
       name: data.user?.name ?? '',
       role: Array.isArray(data.user?.roles) ? data.user.roles[0] ?? '' : '',
       roles: Array.isArray(data.user?.roles) ? data.user.roles : [],
+      // sem a lista (servidor antigo) o menu mostra tudo, como antes
+      ...(Array.isArray(data.user?.permissions) ? { permissions: data.user.permissions } : {}),
     }),
     { ...opts, httpOnly: false },
   );

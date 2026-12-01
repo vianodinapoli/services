@@ -5,7 +5,7 @@ export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   if (pathname === '/login') {
-    if (token) return NextResponse.redirect(new URL('/operacoes', req.url));
+    if (token) return NextResponse.redirect(new URL('/', req.url));
     return NextResponse.next();
   }
 

@@ -11,6 +11,7 @@ export async function laravel<T>(path: string): Promise<T> {
   });
 
   if (res.status === 401) redirect('/api/laravel/auth/expired');
+  if (res.status === 403) redirect('/pedidos'); // sem acesso a esta área: vai para a que todos têm
   if (!res.ok) throw new Error(`Erro ${res.status} ao contactar o servidor.`);
   return res.json();
 }

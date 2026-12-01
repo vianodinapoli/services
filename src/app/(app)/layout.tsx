@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import Sidebar from '@/components/LaravelSidebar';
+import { lerPermissoes } from '@/lib/permissoes';
 
 function lerUser(raw?: string): { name: string; role: string } {
   const fallback = { name: 'Utilizador', role: '' };
@@ -14,11 +15,12 @@ function lerUser(raw?: string): { name: string; role: string } {
 }
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const user = lerUser((await cookies()).get('user')?.value);
+  const raw = (await cookies()).get('user')?.value;
+  const user = lerUser(raw);
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <Sidebar user={user} />
+      <Sidebar user={user} permissoes={lerPermissoes(raw)} />
       <main className="min-w-0 flex-1">{children}</main>
     </div>
   );

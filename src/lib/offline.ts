@@ -17,6 +17,8 @@ export interface ItemFila {
   operationId: number;
   resumo: string;
   payload: Record<string, unknown>;
+  /** Para onde se envia. Sem url = camião de descarga (itens guardados por versões antigas). */
+  url?: string;
   estado: EstadoFila;
   tentativas: number;
   erro?: string;
@@ -82,7 +84,7 @@ async function enviar(item: ItemFila): Promise<RespostaEnvio> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 20000);
   try {
-    const res = await fetch('/api/laravel/discharges', {
+    const res = await fetch(item.url ?? '/api/laravel/discharges', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...item.payload, client_uuid: item.uuid }),
@@ -144,14 +146,18 @@ const novoUuid = () =>
  * ok/rejeitado -> sai da fila (o operador ainda está no formulário e corrige).
  * offline/sessao -> fica na fila e é enviado mais tarde.
  */
-export async function registarDescarga(
-  payload: Record<string, unknown>,
-  operationId: number,
-  resumo: string,
+export const registarDescarga = (payload: Record<string, unknown>, operationId: number, resumo: string) =>
+  guardarEEnviar({ payload, operationId, resumo });
+
+/** O mesmo para outros registos (ex.: pedidos de combustível). */
+export const registarNaFila = (url: string, payload: Record<string, unknown>, resumo: string) =>
+  guardarEEnviar({ url, payload, operationId: 0, resumo });
+
+async function guardarEEnviar(
+  dados: Pick<ItemFila, 'payload' | 'operationId' | 'resumo' | 'url'>,
 ): Promise<RespostaEnvio & { uuid: string }> {
   const item: ItemFila = {
-    uuid: novoUuid(), criadoEm: new Date().toISOString(), operationId, resumo,
-    payload, estado: 'pendente', tentativas: 0,
+    ...dados, uuid: novoUuid(), criadoEm: new Date().toISOString(), estado: 'pendente', tentativas: 0,
   };
   await guardar(item);
   aEnviar.add(item.uuid);

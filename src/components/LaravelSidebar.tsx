@@ -4,16 +4,18 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icon } from './icons';
+import { COMBUSTIVEL, DESCARGAS, pode } from '@/lib/permissoes';
 
 const GRUPOS = [
   {
     titulo: 'Descarga / Navio',
-    itens: [{ href: '/operacoes', label: 'Operações', icon: 'anchor' as const, match: ['/operacoes'] }],
+    itens: [{ href: '/operacoes', label: 'Operações', icon: 'anchor' as const, match: ['/operacoes'], permissao: DESCARGAS }],
   },
   {
     titulo: 'Operações / Combustível',
     itens: [
-      { href: '/combustivel', label: 'Combustíveis', icon: 'anchor' as const, match: ['/combustivel'] },
+      { href: '/pedidos', label: 'Pedir combustível', icon: 'inbox' as const, match: ['/pedidos'], permissao: '' },
+      { href: '/combustivel', label: 'Combustíveis', icon: 'fuel' as const, match: ['/combustivel'], permissao: COMBUSTIVEL },
     ],
   },
   {
@@ -28,7 +30,7 @@ const GRUPOS = [
 const foco =
   'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-100';
 
-export default function Sidebar({ user }: { user: { name: string; role: string } }) {
+export default function Sidebar({ user, permissoes }: { user: { name: string; role: string }; permissoes: string[] | null }) {
   const pathname = usePathname();
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
@@ -117,7 +119,7 @@ export default function Sidebar({ user }: { user: { name: string; role: string }
 
         {/* Navegação */}
         <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 pb-2 pt-1" aria-label="Menu principal">
-          {GRUPOS.map((g) => (
+          {GRUPOS.map((g) => ({ ...g, itens: g.itens.filter((i) => !i.permissao || pode(permissoes, i.permissao)) })).filter((g) => g.itens.length > 0).map((g) => (
             <div key={g.titulo}>
               <div
                 className={`px-3 pb-1.5 pt-5 text-xs font-semibold text-slate-500 ${recolhida ? 'md:hidden' : ''}`}

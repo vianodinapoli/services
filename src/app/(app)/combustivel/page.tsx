@@ -2,6 +2,9 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { fetchFuel, postEntrada, postSaida } from '@/lib/fuelApi';
+import ModalPedidos from '@/components/ModalPedidos';
+import { pedidosPendentes } from '@/lib/pedidosApi';
+import type { PedidoCombustivel } from '@/types/pedidos';
 import type { FuelFiltros, MovimentoCombustivel, ResumoCombustivel, Tanque } from '@/types/fuel';
 
 // Data local (não UTC): em Maputo (UTC+2), toISOString() devolveria o dia anterior entre 00:00 e 02:00.
@@ -99,6 +102,26 @@ export default function CombustivelPage() {
     if (!tokenPronto) return;
     carregar(filtros, token || undefined);
   }, [carregar, filtros, token, tokenPronto]);
+
+  // Pedidos por atender: contador no botão, actualizado a cada 10 s
+  const [pedidos, setPedidos] = useState<PedidoCombustivel[]>([]);
+  const [verPedidos, setVerPedidos] = useState<boolean>(false);
+
+  const carregarPedidos = useCallback(async () => {
+    try {
+      setPedidos((await pedidosPendentes()).pedidos);
+    } catch {
+      /* sem rede: fica o último valor conhecido */
+    }
+  }, []);
+
+  useEffect(() => {
+    carregarPedidos();
+    const t = setInterval(() => {
+      if (document.visibilityState === 'visible') carregarPedidos();
+    }, 10000);
+    return () => clearInterval(t);
+  }, [carregarPedidos]);
 
   // Esconde a mensagem de sucesso sozinha
   useEffect(() => {
@@ -271,6 +294,21 @@ export default function CombustivelPage() {
             className="h-11 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-xs active:scale-[0.98] hover:bg-emerald-700 disabled:opacity-50"
           >
             + Atestar Tanque
+          </button>
+          <button
+            type="button"
+            onClick={() => setVerPedidos(true)}
+            className="relative h-11 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-xs active:scale-[0.98] hover:bg-blue-700"
+          >
+            Pedidos
+            {pedidos.length > 0 && (
+              <span
+                aria-label={`${pedidos.length} por atender`}
+                className="absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-red-600 px-1.5 text-xs font-bold"
+              >
+                {pedidos.length}
+              </span>
+            )}
           </button>
         </div>
       </div>
@@ -616,6 +654,20 @@ export default function CombustivelPage() {
           </div>
         </section>
       </div>
+
+      {verPedidos && (
+        <ModalPedidos
+          pedidos={pedidos}
+          tanques={tanques}
+          empresas={empresas}
+          onFechar={() => setVerPedidos(false)}
+          onTratado={(msg) => {
+            setSucesso(msg);
+            carregarPedidos();
+            carregar(filtros, token || undefined);
+          }}
+        />
+      )}
 
       {/* Modal Atestar Tanque */}
       {modalAtesto && (
