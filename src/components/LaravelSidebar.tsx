@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icon } from './icons';
+import { desligar as desligarPush } from '@/lib/push';
 import { COMBUSTIVEL, DESCARGAS, pode } from '@/lib/permissoes';
 
 const GRUPOS = [
@@ -49,6 +50,8 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
   };
 
   async function sair() {
+    // Quem sai deixa de receber notificações neste aparelho (no máximo 3 s, para não prender a saída)
+    await Promise.race([desligarPush().catch(() => {}), new Promise((r) => setTimeout(r, 3000))]);
     await fetch('/api/laravel/auth/logout', { method: 'POST' });
     router.push('/login');
     router.refresh();

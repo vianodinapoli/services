@@ -69,3 +69,37 @@ self.addEventListener('fetch', (event) => {
     })());
   }
 });
+
+// ── Notificações dos pedidos de combustível ──
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch { /* mensagem sem dados */ }
+  // Tem de mostrar sempre alguma coisa: o navegador castiga avisos silenciosos
+  event.waitUntil(self.registration.showNotification(d.titulo || 'Grupo FEM', {
+    body: d.corpo || '',
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
+    tag: d.tag,
+    renotify: !!d.tag,
+    data: { url: d.url || '/' },
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  // Só abre páginas desta app
+  const alvo = new URL(event.notification.data?.url || '/', self.location.origin);
+  const url = alvo.origin === self.location.origin ? alvo.href : self.location.origin;
+  event.waitUntil((async () => {
+    const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const j of janelas) {
+      try {
+        await j.focus();
+        if (j.navigate) { await j.navigate(url); return; }
+        j.postMessage({ tipo: 'abrir', url });
+        return;
+      } catch { /* tenta a seguinte */ }
+    }
+    await self.clients.openWindow(url);
+  })());
+});

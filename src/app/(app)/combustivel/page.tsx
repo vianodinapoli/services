@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { fetchFuel, postEntrada, postSaida } from '@/lib/fuelApi';
 import ModalPedidos from '@/components/ModalPedidos';
+import Notificacoes from '@/components/Notificacoes';
 import { pedidosPendentes } from '@/lib/pedidosApi';
 import type { PedidoCombustivel } from '@/types/pedidos';
 import type { FuelFiltros, MovimentoCombustivel, ResumoCombustivel, Tanque } from '@/types/fuel';
@@ -122,6 +123,14 @@ export default function CombustivelPage() {
     }, 10000);
     return () => clearInterval(t);
   }, [carregarPedidos]);
+
+  // Aberta por uma notificação: mostra logo os pedidos
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('pedidos')) {
+      setVerPedidos(true);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, []);
 
   // Esconde a mensagem de sucesso sozinha
   useEffect(() => {
@@ -312,6 +321,8 @@ export default function CombustivelPage() {
           </button>
         </div>
       </div>
+
+      <Notificacoes />
 
       {/* Alertas */}
       {erro && (

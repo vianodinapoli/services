@@ -15,6 +15,13 @@ export default function RegistarSW() {
     }
 
     navigator.serviceWorker.register('/sw.js').catch(() => {});
+
+    // Navegadores em que o service worker não pode mudar a página sozinho (notificação tocada)
+    const aoAbrir = (e: MessageEvent) => {
+      if (e.data?.tipo === 'abrir' && typeof e.data.url === 'string' && e.data.url.startsWith(location.origin + '/')) location.assign(e.data.url);
+    };
+    navigator.serviceWorker.addEventListener('message', aoAbrir);
+    return () => navigator.serviceWorker.removeEventListener('message', aoAbrir);
   }, []);
   return null;
 }
