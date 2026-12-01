@@ -10,6 +10,7 @@ export default function RegistarSW() {
     // e remove qualquer service worker que tenha ficado de testes anteriores.
     if (process.env.NODE_ENV !== 'production') {
       navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
+      if ('caches' in window) caches.keys().then((ks) => ks.forEach((k) => caches.delete(k))).catch(() => {});
       return;
     }
 

@@ -3,7 +3,7 @@
 //   A cópia guardada só é usada se a rede falhar ou o servidor responder com erro (ex.: Laravel em baixo).
 // - Nunca toca em /api/. Os lançamentos pendentes vivem em IndexedDB (lib/offline.ts).
 // - O handler de fetch também é exigido pelo Chrome para oferecer a instalação.
-const V = 'fem-v1';
+const V = 'fem-v2'; // mudar apaga as cópias guardadas pela versão anterior
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -37,13 +37,14 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
-  // Ficheiros com hash no nome (nunca mudam): cache primeiro
+  // Ficheiros com hash no nome (nunca mudam, o servidor diz "immutable"): cache primeiro.
+  // Em desenvolvimento o mesmo nome muda de conteúdo: esses não se guardam, senão corre código antigo.
   if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(caches.open(V).then(async (c) => {
       const hit = await c.match(req);
       if (hit) return hit;
       const r = await fetch(req);
-      if (r.ok) c.put(req, r.clone());
+      if (r.ok && /immutable/i.test(r.headers.get('Cache-Control') || '')) await c.put(req, r.clone());
       return r;
     }));
     return;

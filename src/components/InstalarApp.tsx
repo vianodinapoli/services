@@ -29,10 +29,6 @@ export default function InstalarApp() {
   const [visivel, setVisivel] = useState(false);
 
   useEffect(() => {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    }
-
     const instalada =
       window.matchMedia('(display-mode: standalone)').matches ||
       (navigator as any).standalone === true;
