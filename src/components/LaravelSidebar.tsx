@@ -17,7 +17,8 @@ const GRUPOS = [
     itens: [
       { href: '/combustivel', label: 'Combustíveis', icon: 'fuel' as const, match: ['/combustivel'], permissao: COMBUSTIVEL },
       // sub: aparece como extensão do item de cima; quem não o vê, tem-no como item normal
-      { href: '/pedidos', label: 'Pedir combustível', icon: 'inbox' as const, match: ['/pedidos'], permissao: '', sub: true },
+      { href: '/pedidos', label: 'Pedir combustível', icon: 'inbox' as const, match: ['/pedidos'], permissao: '', sub: true, exacto: true },
+      { href: '/pedidos/lista', label: 'Lista de pedidos', icon: 'list' as const, match: ['/pedidos/lista'], permissao: '', sub: true },
     ],
   },
   {
@@ -132,7 +133,7 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
               </div>
               {g.itens.map((i, n) => {
                 const sub = 'sub' in i && i.sub && n > 0;
-                const ativo = i.match.some((r) => pathname === r || pathname.startsWith(r + '/'));
+                const ativo = i.match.some((r) => pathname === r || (!('exacto' in i && i.exacto) && pathname.startsWith(r + '/')));
                 return (
                   <Link
                     key={i.href}

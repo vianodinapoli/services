@@ -1,24 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import { cancelarPedido, ErroApi, meusPedidos, URL_PEDIDOS } from '@/lib/pedidosApi';
 import { registarNaFila } from '@/lib/offline';
-import type { EstadoPedido, LeituraTipo, LocalTipo, NovoPedido, PedidoCombustivel } from '@/types/pedidos';
+import { ESTADOS, hora, litros, sessaoExpirada } from '@/lib/pedidosUi';
+import type { LeituraTipo, LocalTipo, NovoPedido, PedidoCombustivel } from '@/types/pedidos';
 
 const input =
   'h-14 w-full rounded-lg border border-gray-300 bg-white px-4 text-base focus:border-accent focus:outline-none focus:ring-2 focus:ring-red-200';
-
-const ESTADOS: Record<EstadoPedido, { rotulo: string; cls: string }> = {
-  pendente: { rotulo: 'À espera', cls: 'bg-amber-100 text-amber-800' },
-  atendido: { rotulo: 'Atendido', cls: 'bg-emerald-100 text-emerald-800' },
-  recusado: { rotulo: 'Recusado', cls: 'bg-red-100 text-red-700' },
-  cancelado: { rotulo: 'Cancelado', cls: 'bg-gray-100 text-gray-600' },
-};
-
-const litros = (n: number) => `${n.toLocaleString('pt-PT', { maximumFractionDigits: 2 })} L`;
-const hora = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
 
 function Campo({ label, erro, children }: { label: string; erro?: string; children: React.ReactNode }) {
   return (
@@ -29,11 +20,6 @@ function Campo({ label, erro, children }: { label: string; erro?: string; childr
     </label>
   );
 }
-
-// Limpa o cookie antes do login: com ele, o /login voltava a mandar para aqui
-// (o redireccionamento da rota não se segue: pelo IP da rede podia ir parar a "localhost")
-const sessaoExpirada = () =>
-  fetch('/api/laravel/auth/expired', { redirect: 'manual' }).finally(() => window.location.assign('/login'));
 
 const VAZIO = { matricula: '', leitura: '', operador: '', referencia: '', quantidade: '', local: '' };
 
@@ -168,7 +154,10 @@ export default function PedidosPage() {
         </form>
 
         <section className="lg:col-span-2">
-          <h2 className="mb-2 font-display text-sm font-bold uppercase tracking-wide text-gray-500">Os meus pedidos</h2>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 className="font-display text-sm font-bold uppercase tracking-wide text-gray-500">Os meus pedidos</h2>
+            <Link href="/pedidos/lista" className="flex h-11 items-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-700">Ver lista</Link>
+          </div>
           {semRede && <p className="mb-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Sem ligação: a lista pode estar desactualizada.</p>}
           <ul className="space-y-2">
             {pedidos.length === 0 && <li className="rounded-xl border border-dashed border-gray-300 bg-white p-6 text-center text-sm text-gray-500">Ainda não fez pedidos.</li>}

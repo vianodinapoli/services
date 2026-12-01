@@ -43,3 +43,33 @@ export interface AtenderPedido {
   notes?: string;
   motivo?: string;
 }
+
+export interface PassoPedido {
+  acao: 'pedido' | 'reaberto' | Exclude<EstadoPedido, 'pendente'>;
+  quem: string | null;
+  em: string | null;
+  litros?: number;
+  tanque?: string;
+  contadores?: string;
+  empresa?: string;
+  motivo?: string;
+}
+
+export interface FiltrosPedidos {
+  estado: EstadoPedido | '';
+  q: string;
+  de: string;
+  ate: string;
+  meus: boolean;
+  pagina: number;
+}
+
+export interface ListaPedidos {
+  pedidos: (PedidoCombustivel & { passos: PassoPedido[]; meu: boolean })[];
+  contagens: Partial<Record<EstadoPedido, number>>;
+  total: number;
+  pagina: number;
+  paginas: number;
+  /** false: só vê os seus pedidos. */
+  todos: boolean;
+}
