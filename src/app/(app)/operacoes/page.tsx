@@ -1,5 +1,6 @@
 import { laravel } from '@/lib/laravel';
 import PageHeader from '@/components/PageHeader';
+import Notificacoes from '@/components/Notificacoes';
 import OpCard from '@/components/OpCard';
 import { Icon } from '@/components/icons';
 import type { Operation } from '@/lib/laravel-types';
@@ -10,6 +11,10 @@ export default async function OperacoesPage() {
   return (
     <>
       <PageHeader title="Operações de Descarga" subtitle="Operações em curso: escolha o navio para registar camiões" />
+
+      <div className="px-6 pt-4 empty:hidden">
+        <Notificacoes para="quando um camião sair do porto, se atrasar ou terminar a descarga" />
+      </div>
 
       <div className="p-6">
         {operations.length === 0 ? (

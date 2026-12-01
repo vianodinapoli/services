@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { desligar, ligar, testar, verEstado, type EstadoPush } from '@/lib/push';
 
-/** Activar, testar e desligar as notificações dos pedidos neste aparelho. */
-export default function Notificacoes() {
+/** Activar, testar e desligar as notificações neste aparelho (as mesmas para o combustível e as descargas). */
+export default function Notificacoes({ para }: { para: string }) {
   const [estado, setEstado] = useState<EstadoPush>('a-ver');
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -30,8 +30,8 @@ export default function Notificacoes() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-blue-50 px-4 py-2.5 text-sm text-blue-900">
       <span>
-        {estado === 'ligado' && 'Notificações dos pedidos activas neste aparelho.'}
-        {estado === 'desligado' && 'Receba um aviso neste aparelho quando entrar um pedido.'}
+        {estado === 'ligado' && 'Notificações activas neste aparelho.'}
+        {estado === 'desligado' && `Receba um aviso neste aparelho ${para}.`}
         {estado === 'bloqueado' && 'As notificações estão bloqueadas. Autorize-as nas definições do telemóvel para este site.'}
         {estado === 'por-configurar' && 'As notificações ainda não foram configuradas no servidor.'}
         {estado === 'instalar-ios' && 'No iPhone: toque em Partilhar, depois em "Adicionar ao ecrã principal", e abra a app por aí para receber avisos.'}
