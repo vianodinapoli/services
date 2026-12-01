@@ -2,7 +2,7 @@ import type { TipoEquipamento } from './fuel';
 
 export type LeituraTipo = 'km' | 'horimetro';
 export type LocalTipo = 'empresa' | 'localizacao';
-export type EstadoPedido = 'pendente' | 'atendido' | 'recusado' | 'cancelado';
+export type EstadoPedido = 'pendente' | 'aprovado' | 'atendido' | 'recusado' | 'cancelado';
 
 export interface PedidoCombustivel {
   id: number;
@@ -18,6 +18,8 @@ export interface PedidoCombustivel {
   estado: EstadoPedido;
   pedido_por: string | null;
   criado_em: string | null;
+  aprovado_por?: string | null;
+  aprovado_em?: string | null;
   tratado_por: string | null;
   tratado_em: string | null;
   motivo: string | null;
@@ -76,4 +78,8 @@ export interface ListaPedidos {
   paginas: number;
   /** false: só vê os seus pedidos. */
   todos: boolean;
+  /** Ausentes num servidor ainda sem aprovação. */
+  pode_aprovar?: boolean;
+  pode_atender?: boolean;
+  pode_pedir?: boolean;
 }

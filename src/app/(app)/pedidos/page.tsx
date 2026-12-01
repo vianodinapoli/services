@@ -71,7 +71,7 @@ export default function PedidosPage() {
       if (r.r === 'rejeitado') { setErros(r.erros ?? { geral: [r.msg ?? 'Dados inválidos.'] }); return; }
       if (r.r === 'sessao') { sessaoExpirada(); return; } // fica guardado e segue depois de entrar
       setAviso(r.r === 'ok'
-        ? { cor: 'bg-emerald-50 text-emerald-800', txt: 'Pedido enviado ao operador da bomba.' }
+        ? { cor: 'bg-emerald-50 text-emerald-800', txt: 'Pedido enviado para aprovação do gestor.' }
         : { cor: 'bg-amber-50 text-amber-800', txt: 'Sem rede: o pedido ficou guardado no tablet e será enviado quando voltar.' });
       setF(VAZIO);
       carregar();
@@ -95,7 +95,7 @@ export default function PedidosPage() {
 
   return (
     <>
-      <PageHeader title="Pedir combustível" subtitle="O operador da bomba recebe o pedido e completa o abastecimento" />
+      <PageHeader title="Pedir combustível" subtitle="O gestor aprova e a bomba completa o abastecimento" />
 
       <div className="mx-auto grid max-w-6xl gap-5 p-4 pb-28 md:p-6 lg:grid-cols-5">
         <form onSubmit={onSubmit} className="space-y-4 self-start rounded-xl border border-[#e9ecef] bg-white p-5 lg:col-span-3">
@@ -170,9 +170,9 @@ export default function PedidosPage() {
                 <div className="mt-1 text-sm text-gray-600">
                   {litros(p.quantidade)}{p.litros_dados !== null && <> pedidos · <b>{litros(p.litros_dados)} dados</b></>} · {p.leitura_texto} · {p.local}
                 </div>
-                <div className="text-xs text-gray-400">nº {p.id} · {hora(p.criado_em)}{p.tratado_por && ` · ${p.tratado_por} ${hora(p.tratado_em)}`}</div>
+                <div className="text-xs text-gray-400">nº {p.id} · {hora(p.criado_em)}{p.aprovado_por && ` · aprovado por ${p.aprovado_por}`}{p.tratado_por && ` · ${p.tratado_por} ${hora(p.tratado_em)}`}</div>
                 {p.motivo && <div className="mt-1 text-sm italic text-gray-600">“{p.motivo}”</div>}
-                {p.estado === 'pendente' && (
+                {(p.estado === 'pendente' || p.estado === 'aprovado') && (
                   <button type="button" onClick={() => cancelar(p)} className="mt-2 h-11 rounded-lg border border-gray-200 px-4 text-sm font-semibold text-gray-600">Cancelar pedido</button>
                 )}
               </li>

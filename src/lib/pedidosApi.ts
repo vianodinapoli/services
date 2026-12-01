@@ -30,7 +30,8 @@ async function pedir<T>(url: string, body?: unknown): Promise<T> {
 }
 
 export const meusPedidos = () => pedir<{ pedidos: PedidoCombustivel[]; locais: string[] }>(URL_PEDIDOS);
-export const pedidosPendentes = () => pedir<{ pedidos: PedidoCombustivel[] }>(`${URL_PEDIDOS}/pendentes`);
+export const pedidosPendentes = () => pedir<{ pedidos: PedidoCombustivel[]; por_aprovar?: number }>(`${URL_PEDIDOS}/pendentes`);
+export const aprovarPedido = (id: number) => pedir<{ message: string }>(`${URL_PEDIDOS}/${id}/aprovar`, {});
 export const cancelarPedido = (id: number) => pedir<{ message: string }>(`${URL_PEDIDOS}/${id}/cancelar`, {});
 export const atenderPedido = (id: number, d: AtenderPedido) => pedir<{ message: string }>(`${URL_PEDIDOS}/${id}/atender`, d);
 export const recusarPedido = (id: number, motivo: string) => pedir<{ message: string }>(`${URL_PEDIDOS}/${id}/recusar`, { motivo });

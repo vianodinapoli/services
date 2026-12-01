@@ -5,20 +5,20 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icon } from './icons';
 import { desligar as desligarPush } from '@/lib/push';
-import { COMBUSTIVEL, DESCARGAS, pode } from '@/lib/permissoes';
+import { APROVAR, COMBUSTIVEL, DESCARGAS, LISTA, PEDIR, pode } from '@/lib/permissoes';
 
 const GRUPOS = [
   {
     titulo: 'Descarga / Navio',
-    itens: [{ href: '/operacoes', label: 'Operações', icon: 'anchor' as const, match: ['/operacoes'], permissao: DESCARGAS }],
+    itens: [{ href: '/operacoes', label: 'Operações', icon: 'anchor' as const, match: ['/operacoes'], permissao: [DESCARGAS] }],
   },
   {
     titulo: 'Operações / Combustível',
     itens: [
-      { href: '/combustivel', label: 'Combustíveis', icon: 'fuel' as const, match: ['/combustivel'], permissao: COMBUSTIVEL },
+      { href: '/combustivel', label: 'Combustíveis', icon: 'fuel' as const, match: ['/combustivel'], permissao: [COMBUSTIVEL] },
       // sub: aparece como extensão do item de cima; quem não o vê, tem-no como item normal
-      { href: '/pedidos', label: 'Pedir combustível', icon: 'inbox' as const, match: ['/pedidos'], permissao: '', sub: true, exacto: true },
-      { href: '/pedidos/lista', label: 'Lista de pedidos', icon: 'list' as const, match: ['/pedidos/lista'], permissao: '', sub: true },
+      { href: '/pedidos', label: 'Pedir combustível', icon: 'inbox' as const, match: ['/pedidos'], permissao: [PEDIR], sub: true, exacto: true },
+      { href: '/pedidos/lista', label: 'Lista de pedidos', icon: 'list' as const, match: ['/pedidos/lista'], permissao: [PEDIR, LISTA, APROVAR], sub: true, porAprovar: true },
     ],
   },
   {
@@ -43,6 +43,24 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
     try { setRecolhida(localStorage.getItem('sb-collapsed') === '1'); } catch {}
   }, []);
   useEffect(() => { setAberto(false); }, [pathname]);
+
+  // Pedidos por aprovar: só para quem os aprova
+  const aprova = pode(permissoes, APROVAR);
+  const [porAprovar, setPorAprovar] = useState(0);
+  useEffect(() => {
+    if (!aprova) { setPorAprovar(0); return; }
+    const ver = async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const r = await fetch('/api/laravel/fuel/pedidos/por-aprovar', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+        if (r.ok) setPorAprovar(Number((await r.json()).n) || 0);
+      } catch { /* sem rede */ }
+    };
+    ver();
+    const t = setInterval(ver, 15000);
+    window.addEventListener('pedidos-mudaram', ver);
+    return () => { clearInterval(t); window.removeEventListener('pedidos-mudaram', ver); };
+  }, [aprova]);
 
   const alternar = () => {
     const v = !recolhida;
@@ -124,7 +142,7 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
 
         {/* Navegação */}
         <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 pb-2 pt-1" aria-label="Menu principal">
-          {GRUPOS.map((g) => ({ ...g, itens: g.itens.filter((i) => !i.permissao || pode(permissoes, i.permissao)) })).filter((g) => g.itens.length > 0).map((g) => (
+          {GRUPOS.map((g) => ({ ...g, itens: g.itens.filter((i) => pode(permissoes, ...i.permissao)) })).filter((g) => g.itens.length > 0).map((g) => (
             <div key={g.titulo}>
               <div
                 className={`px-3 pb-1.5 pt-5 text-xs font-semibold text-slate-500 ${recolhida ? 'md:hidden' : ''}`}
@@ -149,6 +167,9 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
                   >
                     <Icon name={i.icon} className={`${sub ? 'h-4 w-4' : 'h-5 w-5'} shrink-0 ${ativo ? 'text-accent' : 'text-slate-400'}`} />
                     <span className={recolhida ? 'md:hidden' : ''}>{i.label}</span>
+                    {'porAprovar' in i && i.porAprovar && porAprovar > 0 && (
+                      <span aria-label={`${porAprovar} por aprovar`} className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] font-bold text-white ${recolhida ? 'md:absolute md:right-1 md:top-1' : 'ml-auto'}`}>{porAprovar}</span>
+                    )}
                   </Link>
                 );
               })}

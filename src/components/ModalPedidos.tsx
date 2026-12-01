@@ -72,6 +72,7 @@ function Cartao({ p, tanques, empresas, equipamentos, onTratado }: {
         <div><dt className="inline text-gray-400">{p.leitura_tipo === 'km' ? 'Km' : 'Horímetro'}: </dt><dd className="inline">{p.leitura_texto}</dd></div>
         <div><dt className="inline text-gray-400">Operador: </dt><dd className="inline">{p.operador}</dd></div>
         <div><dt className="inline text-gray-400">{p.local_tipo === 'empresa' ? 'Empresa' : 'Localização'}: </dt><dd className="inline">{p.local}</dd></div>
+        {p.aprovado_por && <div><dt className="inline text-gray-400">Aprovado por: </dt><dd className="inline">{p.aprovado_por}</dd></div>}
         {p.referencia && <div><dt className="inline text-gray-400">Ref.: </dt><dd className="inline">{p.referencia}</dd></div>}
       </dl>
       {p.ultimo_km != null && p.leitura < p.ultimo_km && (
@@ -150,8 +151,8 @@ function Cartao({ p, tanques, empresas, equipamentos, onTratado }: {
 }
 
 /** Pedidos por atender: o operador da bomba preenche o resto dos dados. */
-export default function ModalPedidos({ pedidos, tanques, empresas, equipamentos, onFechar, onTratado }: {
-  pedidos: PedidoCombustivel[]; tanques: Tanque[]; empresas: string[]; equipamentos: Equipamento[]; onFechar: () => void; onTratado: (msg: string) => void;
+export default function ModalPedidos({ pedidos, porAprovar, tanques, empresas, equipamentos, onFechar, onTratado }: {
+  pedidos: PedidoCombustivel[]; porAprovar: number; tanques: Tanque[]; empresas: string[]; equipamentos: Equipamento[]; onFechar: () => void; onTratado: (msg: string) => void;
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Pedidos de combustível">
@@ -161,7 +162,8 @@ export default function ModalPedidos({ pedidos, tanques, empresas, equipamentos,
           <button type="button" onClick={onFechar} className="h-11 rounded-lg px-3 text-sm font-semibold text-gray-500 hover:bg-gray-100">Fechar</button>
         </div>
         <ul className="space-y-3 overflow-y-auto p-4">
-          {pedidos.length === 0 && <li className="py-10 text-center text-sm text-gray-500">Sem pedidos por atender.</li>}
+          {porAprovar > 0 && <li className="rounded-xl bg-amber-50 px-4 py-2.5 text-sm text-amber-800">{porAprovar} {porAprovar === 1 ? 'pedido à espera' : 'pedidos à espera'} de aprovação do gestor.</li>}
+          {pedidos.length === 0 && <li className="py-10 text-center text-sm text-gray-500">Sem pedidos aprovados por atender.</li>}
           {pedidos.map((p) => <Cartao key={p.id} p={p} tanques={tanques} empresas={empresas} equipamentos={equipamentos} onTratado={onTratado} />)}
         </ul>
       </div>

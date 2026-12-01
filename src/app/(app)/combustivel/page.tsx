@@ -115,11 +115,14 @@ export default function CombustivelPage() {
 
   // Pedidos por atender: contador no botão, actualizado a cada 10 s
   const [pedidos, setPedidos] = useState<PedidoCombustivel[]>([]);
+  const [porAprovar, setPorAprovar] = useState<number>(0);
   const [verPedidos, setVerPedidos] = useState<boolean>(false);
 
   const carregarPedidos = useCallback(async () => {
     try {
-      setPedidos((await pedidosPendentes()).pedidos);
+      const r = await pedidosPendentes();
+      setPedidos(r.pedidos);
+      setPorAprovar(r.por_aprovar ?? 0);
     } catch {
       /* sem rede: fica o último valor conhecido */
     }
@@ -372,7 +375,7 @@ export default function CombustivelPage() {
         </div>
       </div>
 
-      <Notificacoes para="quando entrar um pedido" />
+      <Notificacoes para="quando um pedido for aprovado" />
 
       {/* Alertas */}
       {erro && (
@@ -778,6 +781,7 @@ export default function CombustivelPage() {
       {verPedidos && (
         <ModalPedidos
           pedidos={pedidos}
+          porAprovar={porAprovar}
           tanques={tanques}
           empresas={empresas}
           equipamentos={equipamentos}

@@ -1,7 +1,8 @@
 import type { EstadoPedido } from '@/types/pedidos';
 
 export const ESTADOS: Record<EstadoPedido, { rotulo: string; plural: string; cls: string }> = {
-  pendente: { rotulo: 'À espera', plural: 'À espera', cls: 'bg-amber-100 text-amber-800' },
+  pendente: { rotulo: 'Por aprovar', plural: 'Por aprovar', cls: 'bg-amber-100 text-amber-800' },
+  aprovado: { rotulo: 'Aprovado', plural: 'Aprovados', cls: 'bg-blue-100 text-blue-800' },
   atendido: { rotulo: 'Atendido', plural: 'Atendidos', cls: 'bg-emerald-100 text-emerald-800' },
   recusado: { rotulo: 'Recusado', plural: 'Recusados', cls: 'bg-red-100 text-red-700' },
   cancelado: { rotulo: 'Cancelado', plural: 'Cancelados', cls: 'bg-gray-100 text-gray-600' },

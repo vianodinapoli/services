@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import Notificacoes from '@/components/Notificacoes';
 import PageHeader from '@/components/PageHeader';
-import { cancelarPedido, ErroApi, listaPedidos, parametrosLista } from '@/lib/pedidosApi';
+import { aprovarPedido, cancelarPedido, ErroApi, listaPedidos, parametrosLista, recusarPedido } from '@/lib/pedidosApi';
 import { ESTADOS, hora, litros, sessaoExpirada } from '@/lib/pedidosUi';
 import type { EstadoPedido, FiltrosPedidos, ListaPedidos, PassoPedido } from '@/types/pedidos';
 
 const SEM_FILTROS: FiltrosPedidos = { estado: '', q: '', de: '', ate: '', meus: false, pagina: 1 };
 const PASSOS: Record<PassoPedido['acao'], string> = {
-  pedido: 'Pedido', atendido: 'Atendido', recusado: 'Recusado', cancelado: 'Cancelado', reaberto: 'Reaberto',
+  pedido: 'Pedido', aprovado: 'Aprovado', atendido: 'Atendido', recusado: 'Recusado', cancelado: 'Cancelado', reaberto: 'Reaberto',
 };
 
 const campo =
@@ -89,15 +90,28 @@ export default function ListaPedidosPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  async function cancelar(id: number, matricula: string) {
-    if (!confirm(`Cancelar o pedido de ${matricula}?`)) return;
+  const [aFazer, setAFazer] = useState<number | null>(null);
+  const [aRecusar, setARecusar] = useState<number | null>(null);
+  const [motivo, setMotivo] = useState('');
+
+  async function fazer(id: number, accao: () => Promise<{ message: string }>) {
+    if (aFazer !== null) return;
+    setAFazer(id);
     try {
-      setAviso((await cancelarPedido(id)).message);
+      setAviso((await accao()).message);
+      setARecusar(null);
+      setMotivo('');
     } catch (e) {
-      setAviso(e instanceof Error ? e.message : 'Não foi possível cancelar.');
+      setAviso(e instanceof Error ? e.message : 'Não foi possível guardar.');
     }
-    if (f) carregar(f);
+    if (f) await carregar(f);
+    window.dispatchEvent(new Event('pedidos-mudaram'));
+    setAFazer(null);
   }
+
+  const cancelar = (id: number, matricula: string) => {
+    if (confirm(`Cancelar o pedido de ${matricula}?`)) fazer(id, () => cancelarPedido(id));
+  };
 
   const todos = lista?.todos ?? false;
   const soma = Object.values(lista?.contagens ?? {}).reduce((s, n) => s + n, 0);
@@ -112,13 +126,15 @@ export default function ListaPedidosPage() {
   return (
     <>
       <PageHeader title="Lista de pedidos" subtitle={lista ? (todos ? 'Todos os pedidos de combustível' : 'Os meus pedidos de combustível') : 'Pedidos de combustível'}>
-        <Link href="/pedidos" className="flex h-11 items-center rounded-lg bg-accent px-4 text-sm font-bold text-white">Novo pedido</Link>
+        {lista?.pode_pedir !== false && <Link href="/pedidos" className="flex h-11 items-center rounded-lg bg-accent px-4 text-sm font-bold text-white">Novo pedido</Link>}
       </PageHeader>
 
       <div className="mx-auto max-w-6xl space-y-4 p-4 pb-28 md:p-6">
+        {lista?.pode_aprovar && <Notificacoes para="quando entrar um pedido por aprovar" />}
+
         <section aria-label="Filtros" className="space-y-3 rounded-xl border border-[#e9ecef] bg-white p-4">
           <div role="group" aria-label="Estado" className="flex flex-wrap gap-2">
-            {(['', 'pendente', 'atendido', 'recusado', 'cancelado'] as const).map((e) => {
+            {(['', 'pendente', 'aprovado', 'atendido', 'recusado', 'cancelado'] as const).map((e) => {
               const activo = f?.estado === e;
               return (
                 <button key={e || 'todos'} type="button" aria-pressed={activo} onClick={() => mudar({ estado: e })}
@@ -211,7 +227,7 @@ export default function ListaPedidosPage() {
                   {p.leitura_texto} · {p.operador} · {p.local_tipo === 'empresa' ? 'Empresa' : 'Localização'}: {p.local}
                   {p.referencia && ` · Ref. ${p.referencia}`}
                 </div>
-                <div className="mt-1 text-xs text-gray-500">nº {p.id} · {p.pedido_por ?? '—'} · {hora(p.criado_em, true)}</div>
+                <div className="mt-1 text-xs text-gray-500">nº {p.id} · {p.pedido_por ?? '—'} · {hora(p.criado_em, true)}{p.aprovado_por && ` · aprovado por ${p.aprovado_por}`}</div>
                 {p.motivo && <div className="mt-1 break-words text-sm italic text-gray-600">“{p.motivo}”</div>}
 
                 {aberto && (
@@ -234,13 +250,30 @@ export default function ListaPedidosPage() {
                     onClick={() => setAbertos((a) => (aberto ? a.filter((x) => x !== p.id) : [...a, p.id]))}>
                     {aberto ? 'Fechar' : 'Ver passos'}
                   </button>
-                  {p.estado === 'pendente' && todos && (
+                  {p.estado === 'pendente' && lista.pode_aprovar && (
+                    <>
+                      <button type="button" disabled={aFazer !== null} onClick={() => fazer(p.id, () => aprovarPedido(p.id))}
+                        className="h-11 rounded-lg bg-emerald-600 px-5 text-sm font-bold text-white disabled:opacity-50">{aFazer === p.id ? 'A guardar...' : 'Aprovar'}</button>
+                      <button type="button" disabled={aFazer !== null} onClick={() => { setMotivo(''); setARecusar(aRecusar === p.id ? null : p.id); }}
+                        className="h-11 rounded-lg border border-red-200 bg-white px-4 text-sm font-semibold text-red-700 disabled:opacity-50">Recusar</button>
+                    </>
+                  )}
+                  {(p.estado === 'aprovado' || (p.estado === 'pendente' && lista.pode_aprovar === undefined)) && (lista.pode_atender ?? todos) && (
                     <Link href="/combustivel?pedidos" className="flex h-11 items-center rounded-lg bg-emerald-600 px-4 text-sm font-bold text-white">Atender</Link>
                   )}
-                  {p.estado === 'pendente' && p.meu && (
-                    <button type="button" onClick={() => cancelar(p.id, p.matricula)} className={botao}>Cancelar pedido</button>
+                  {(p.estado === 'pendente' || p.estado === 'aprovado') && p.meu && (
+                    <button type="button" disabled={aFazer !== null} onClick={() => cancelar(p.id, p.matricula)} className={botao}>Cancelar pedido</button>
                   )}
                 </div>
+                {aRecusar === p.id && p.estado === 'pendente' && (
+                  <form className="mt-3 space-y-2" onSubmit={(e) => { e.preventDefault(); fazer(p.id, () => recusarPedido(p.id, motivo.trim())); }}>
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500">Motivo da recusa</span>
+                      <input required minLength={5} maxLength={500} value={motivo} onChange={(e) => setMotivo(e.target.value)} className={campo} />
+                    </label>
+                    <button disabled={aFazer !== null} className="h-12 w-full rounded-lg bg-red-600 text-sm font-bold text-white disabled:opacity-50">Confirmar recusa</button>
+                  </form>
+                )}
               </li>
             );
           })}
