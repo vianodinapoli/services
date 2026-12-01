@@ -1,6 +1,15 @@
+const os = require('node:os');
+
+// IPs deste computador na rede. Mudam com o router, por isso não ficam escritos à mão.
+const ipsDaRede = () =>
+  Object.values(os.networkInterfaces()).flat()
+    .filter((i) => i.family === 'IPv4' && !i.internal)
+    .map((i) => i.address);
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  allowedDevOrigins: ['192.168.1.76'],
+  // Só em desenvolvimento: sem isto o tablet abre a página mas ela não reage.
+  allowedDevOrigins: ['127.0.0.1', ...ipsDaRede()],
   async headers() {
     return [
       {

@@ -14,8 +14,9 @@ const GRUPOS = [
   {
     titulo: 'Operações / Combustível',
     itens: [
-      { href: '/pedidos', label: 'Pedir combustível', icon: 'inbox' as const, match: ['/pedidos'], permissao: '' },
       { href: '/combustivel', label: 'Combustíveis', icon: 'fuel' as const, match: ['/combustivel'], permissao: COMBUSTIVEL },
+      // sub: aparece como extensão do item de cima; quem não o vê, tem-no como item normal
+      { href: '/pedidos', label: 'Pedir combustível', icon: 'inbox' as const, match: ['/pedidos'], permissao: '', sub: true },
     ],
   },
   {
@@ -126,7 +127,8 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
               >
                 {g.titulo}
               </div>
-              {g.itens.map((i) => {
+              {g.itens.map((i, n) => {
+                const sub = 'sub' in i && i.sub && n > 0;
                 const ativo = i.match.some((r) => pathname === r || pathname.startsWith(r + '/'));
                 return (
                   <Link
@@ -134,13 +136,14 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
                     href={i.href}
                     title={i.label}
                     aria-current={ativo ? 'page' : undefined}
-                    className={`relative mb-1 flex min-h-12 items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-3 text-[15px] transition-colors ${foco}
+                    className={`relative mb-1 flex items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-3 transition-colors ${foco}
+                      ${sub ? `min-h-11 text-sm ml-5 rounded-l-none border-l-2 border-slate-200 ${recolhida ? 'md:ml-0 md:rounded-xl md:border-0' : ''}` : 'min-h-12 text-[15px]'}
                       ${recolhida ? 'md:justify-center md:px-0' : ''}
                       ${ativo
                         ? 'bg-red-50 font-semibold text-accent before:absolute before:bottom-[20%] before:left-0 before:top-[20%] before:w-[3px] before:rounded-r before:bg-accent'
                         : 'font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
                   >
-                    <Icon name={i.icon} className={`h-5 w-5 shrink-0 ${ativo ? 'text-accent' : 'text-slate-400'}`} />
+                    <Icon name={i.icon} className={`${sub ? 'h-4 w-4' : 'h-5 w-5'} shrink-0 ${ativo ? 'text-accent' : 'text-slate-400'}`} />
                     <span className={recolhida ? 'md:hidden' : ''}>{i.label}</span>
                   </Link>
                 );

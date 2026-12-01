@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import PageHeader from '@/components/PageHeader';
 import { cancelarPedido, ErroApi, meusPedidos, URL_PEDIDOS } from '@/lib/pedidosApi';
 import { registarNaFila } from '@/lib/offline';
@@ -31,10 +30,14 @@ function Campo({ label, erro, children }: { label: string; erro?: string; childr
   );
 }
 
+// Limpa o cookie antes do login: com ele, o /login voltava a mandar para aqui
+// (o redireccionamento da rota não se segue: pelo IP da rede podia ir parar a "localhost")
+const sessaoExpirada = () =>
+  fetch('/api/laravel/auth/expired', { redirect: 'manual' }).finally(() => window.location.assign('/login'));
+
 const VAZIO = { matricula: '', leitura: '', operador: '', referencia: '', quantidade: '', local: '' };
 
 export default function PedidosPage() {
-  const router = useRouter();
   const [f, setF] = useState(VAZIO);
   const [tipo, setTipo] = useState<LeituraTipo>('km');
   const [localTipo, setLocalTipo] = useState<LocalTipo>('empresa');
@@ -52,10 +55,10 @@ export default function PedidosPage() {
       setLocais(r.locais);
       setSemRede(false);
     } catch (e) {
-      if (e instanceof ErroApi && e.status === 401) router.push('/login');
+      if (e instanceof ErroApi && e.status === 401) sessaoExpirada();
       else setSemRede(true);
     }
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     carregar();
@@ -80,7 +83,7 @@ export default function PedidosPage() {
     try {
       const r = await registarNaFila(URL_PEDIDOS, { ...dados }, `Pedido ${dados.matricula} · ${litros(dados.quantidade)}`);
       if (r.r === 'rejeitado') { setErros(r.erros ?? { geral: [r.msg ?? 'Dados inválidos.'] }); return; }
-      if (r.r === 'sessao') { router.push('/login'); return; } // fica guardado e segue depois de entrar
+      if (r.r === 'sessao') { sessaoExpirada(); return; } // fica guardado e segue depois de entrar
       setAviso(r.r === 'ok'
         ? { cor: 'bg-emerald-50 text-emerald-800', txt: 'Pedido enviado ao operador da bomba.' }
         : { cor: 'bg-amber-50 text-amber-800', txt: 'Sem rede: o pedido ficou guardado no tablet e será enviado quando voltar.' });
