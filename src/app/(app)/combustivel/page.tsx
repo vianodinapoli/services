@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchFuel, postEntrada, postSaida } from '@/lib/fuelApi';
 import ModalPedidos from '@/components/ModalPedidos';
 import Notificacoes from '@/components/Notificacoes';
 import { pedidosPendentes } from '@/lib/pedidosApi';
 import type { PedidoCombustivel } from '@/types/pedidos';
-import type { FuelFiltros, MovimentoCombustivel, ResumoCombustivel, Tanque } from '@/types/fuel';
+import { acharEquipamento, leituraDoTipo, TIPOS_EQUIPAMENTO } from '@/lib/equipamentos';
+import type { Equipamento, FuelFiltros, LeituraSaida, MovimentoCombustivel, ResumoCombustivel, Tanque, TipoEquipamento } from '@/types/fuel';
 
 // Data local (não UTC): em Maputo (UTC+2), toISOString() devolveria o dia anterior entre 00:00 e 02:00.
 function hojeISO(): string {
@@ -59,7 +60,11 @@ export default function CombustivelPage() {
   const [endCounter, setEndCounter] = useState<string>('');
   const [company, setCompany] = useState<string>('');
   const [driver, setDriver] = useState<string>('');
-  const [km, setKm] = useState<string>('');
+  const [equipamentos, setEquipamentos] = useState<Equipamento[]>([]);
+  const [tipo, setTipo] = useState<TipoEquipamento | ''>('');
+  const [leituraTipo, setLeituraTipo] = useState<LeituraSaida>('km');
+  const [leitura, setLeitura] = useState<string>('');
+  const [semLeitura, setSemLeitura] = useState<string>('');
   const [notas, setNotas] = useState<string>('');
 
   // Modal / formulário de entrada (atesto)
@@ -87,6 +92,7 @@ export default function CombustivelPage() {
       setMovimentos(res.movimentos || []);
       setResumo(res.resumo || { saidas: 0, entradas: 0, registos: 0 });
       setEmpresas(res.empresas || []);
+      setEquipamentos(res.equipamentos || []);
       if (res.tanques?.length) {
         // Saída: só pré-seleciona um tanque que tenha stock; se todos estiverem a 0, fica por indicar.
         setTankSaida((prev) => prev || String(res.tanques.find((t) => Number(t.stock_atual) > 0)?.id ?? ''));
@@ -135,7 +141,7 @@ export default function CombustivelPage() {
   // Esconde a mensagem de sucesso sozinha
   useEffect(() => {
     if (!sucesso) return;
-    const t = setTimeout(() => setSucesso(null), 4000);
+    const t = setTimeout(() => setSucesso(null), Math.max(4000, sucesso.length * 75)); // tempo para ler a média
     return () => clearTimeout(t);
   }, [sucesso]);
 
@@ -156,6 +162,33 @@ export default function CombustivelPage() {
     if (Number.isNaN(ini) || Number.isNaN(fim)) return 0;
     return fim - ini;
   }, [startCounter, endCounter]);
+
+  // Com a matrícula conhecida, já se sabe o tipo e a última leitura
+  const equipamento = useMemo(() => acharEquipamento(equipamentos, plate), [equipamentos, plate]);
+  const motoristas = useMemo(() => [...new Set(equipamentos.map((x) => x.motorista).filter((m): m is string => !!m))].sort(), [equipamentos]);
+  const ultimaLeitura = equipamento && leituraTipo !== 'nenhuma' ? equipamento[leituraTipo] : null;
+  const leituraMenor = ultimaLeitura !== null && leitura !== '' && Number(leitura) < ultimaLeitura;
+
+  // O que foi preenchido pela matrícula, para não apagar o que se escreve à mão
+  const auto = useRef<{ tipo: string; company: string; driver: string }>({ tipo: '', company: '', driver: '' });
+
+  function mudarTipo(t: TipoEquipamento | '') {
+    setTipo(t);
+    setLeituraTipo((a) => (a === 'nenhuma' ? a : leituraDoTipo(t)));
+  }
+
+  function mudarMatricula(v: string) {
+    setPlate(v);
+    const e = acharEquipamento(equipamentos, v);
+    const novo = { tipo: e?.tipo ?? '', company: e?.empresa ?? '', driver: e?.motorista ?? '' } as const;
+    const antes = auto.current;
+    // Só preenche o que está vazio ou foi preenchido por aqui: o que a pessoa escreveu fica
+    const pode = (valor: string, posto: string) => valor === '' || valor === posto;
+    if (pode(tipo, antes.tipo)) mudarTipo(novo.tipo);
+    if (pode(company, antes.company)) setCompany(novo.company);
+    if (pode(driver, antes.driver)) setDriver(novo.driver);
+    auto.current = novo;
+  }
 
   async function handleSubmitSaida(e: React.FormEvent) {
     e.preventDefault();
@@ -185,10 +218,13 @@ export default function CombustivelPage() {
       return;
     }
 
-    // Km da viatura é opcional, mas se for preenchido tem de ser válido
-    const kmNum = km.trim() === '' ? undefined : Number(km);
-    if (kmNum !== undefined && (Number.isNaN(kmNum) || kmNum < 0)) {
-      setErro('Indique um valor de km válido.');
+    if (!tipo) {
+      setErro('Diga se é camião, viatura ou máquina.');
+      return;
+    }
+    const valor = leituraTipo === 'nenhuma' ? undefined : Number(leitura);
+    if (leituraTipo === 'nenhuma' ? semLeitura.trim().length < 5 : leitura.trim() === '' || Number.isNaN(valor) || valor! < 0) {
+      setErro(leituraTipo === 'nenhuma' ? 'Diga porque não há leitura (mínimo 5 letras).' : 'Indique a leitura: km ou horímetro.');
       return;
     }
 
@@ -203,7 +239,11 @@ export default function CombustivelPage() {
           end_counter: fim,
           company: company.trim() || undefined,
           driver: driver.trim() || undefined,
-          km: kmNum,
+          tipo,
+          leitura_tipo: leituraTipo,
+          leitura: valor,
+          sem_leitura: leituraTipo === 'nenhuma' ? semLeitura.trim() : undefined,
+          km: leituraTipo === 'km' ? Math.round(valor!) : undefined,
           notes: notas.trim() || undefined,
         },
         token || undefined
@@ -213,7 +253,11 @@ export default function CombustivelPage() {
       setStartCounter('');
       setEndCounter('');
       setDriver('');
-      setKm('');
+      auto.current = { tipo: '', company, driver: '' }; // a empresa fica, mas a próxima matrícula pode mudá-la
+      setTipo('');
+      setLeituraTipo('km');
+      setLeitura('');
+      setSemLeitura('');
       setNotas('');
       await carregar(filtros, token || undefined);
     } catch (e: unknown) {
@@ -428,10 +472,18 @@ export default function CombustivelPage() {
               <input
                 type="text"
                 placeholder="ABC-123-MC"
+                list="equipamentos-list"
+                maxLength={50}
+                autoComplete="off"
                 value={plate}
-                onChange={(e) => setPlate(e.target.value)}
+                onChange={(e) => mudarMatricula(e.target.value)}
                 className={`${inputCls} uppercase`}
               />
+              <datalist id="equipamentos-list">
+                {equipamentos.map((x) => (
+                  <option key={x.chave} value={x.matricula} />
+                ))}
+              </datalist>
             </div>
           </div>
 
@@ -489,6 +541,8 @@ export default function CombustivelPage() {
               <input
                 type="text"
                 placeholder="Nome"
+                list="motoristas-list"
+                maxLength={100}
                 value={driver}
                 onChange={(e) => setDriver(e.target.value)}
                 className={inputCls}
@@ -496,21 +550,57 @@ export default function CombustivelPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-5 gap-3">
-            <div className="col-span-2">
-              <label className={labelCls}>Km da viatura</label>
-              <input
-                type="number"
-                inputMode="numeric"
-                min="0"
-                step="1"
-                placeholder="Km atual"
-                value={km}
-                onChange={(e) => setKm(e.target.value)}
-                className={inputCls}
-              />
+          <datalist id="motoristas-list">
+            {motoristas.map((m) => (
+              <option key={m} value={m} />
+            ))}
+          </datalist>
+          {equipamento && (
+            <p className="text-xs text-gray-500" aria-live="polite">
+              Matrícula conhecida: preenchemos com o último abastecimento. Confirme e altere o que for preciso.
+            </p>
+          )}
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls} htmlFor="sd-tipo">Equipamento</label>
+              <select id="sd-tipo" value={tipo} onChange={(e) => mudarTipo(e.target.value as TipoEquipamento | '')} className={inputCls}>
+                <option value="">Escolha...</option>
+                {TIPOS_EQUIPAMENTO.map((t) => (
+                  <option key={t.valor} value={t.valor}>{t.rotulo}</option>
+                ))}
+              </select>
             </div>
-            <div className="col-span-3">
+            <div>
+              <label className={labelCls} htmlFor="sd-leitura-tipo">Leitura</label>
+              <select id="sd-leitura-tipo" value={leituraTipo} onChange={(e) => setLeituraTipo(e.target.value as LeituraSaida)} className={inputCls}>
+                <option value="km">Km</option>
+                <option value="horimetro">Horímetro</option>
+                <option value="nenhuma">Sem leitura</option>
+              </select>
+            </div>
+            <div className="col-span-2">
+              {leituraTipo === 'nenhuma' ? (
+                <>
+                  <label className={labelCls} htmlFor="sd-porque">Porque não há leitura?</label>
+                  <input id="sd-porque" type="text" maxLength={150} placeholder="Ex.: conta-km avariado" value={semLeitura}
+                    onChange={(e) => setSemLeitura(e.target.value)} className={inputCls} />
+                </>
+              ) : (
+                <>
+                  <label className={labelCls} htmlFor="sd-leitura">{leituraTipo === 'km' ? 'Km actual' : 'Horímetro actual (horas)'}</label>
+                  <input id="sd-leitura" type="number" inputMode="decimal" min="0" step={leituraTipo === 'km' ? '1' : '0.1'} value={leitura}
+                    onChange={(e) => setLeitura(e.target.value)} className={inputCls} />
+                  {ultimaLeitura !== null && (
+                    <p className={`mt-1 text-xs ${leituraMenor ? 'text-red-600' : 'text-gray-500'}`} aria-live="polite">
+                      Última leitura: {fmtNum(ultimaLeitura, leituraTipo === 'km' ? 0 : 1)} {leituraTipo === 'km' ? 'km' : 'h'}.
+                      {leituraMenor && ' A que escreveu é menor: confirme, senão não conta para a média.'}
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+            <div className="col-span-2">
               <label className={labelCls}>Nota</label>
               <input
                 type="text"
@@ -646,6 +736,9 @@ export default function CombustivelPage() {
                         {m.km != null && (
                           <span className="ml-2 text-[11px] font-normal text-gray-500">· {fmtNum(m.km)} km</span>
                         )}
+                        {m.horimetro != null && (
+                          <span className="ml-2 text-[11px] font-normal text-gray-500">· {fmtNum(m.horimetro, 1)} h</span>
+                        )}
                         {m.notes && (
                           <div className="mt-0.5 max-w-[220px] whitespace-normal text-[11px] font-normal italic text-gray-500">
                             {m.notes}
@@ -671,6 +764,7 @@ export default function CombustivelPage() {
           pedidos={pedidos}
           tanques={tanques}
           empresas={empresas}
+          equipamentos={equipamentos}
           onFechar={() => setVerPedidos(false)}
           onTratado={(msg) => {
             setSucesso(msg);

@@ -7,6 +7,21 @@ export interface Tanque {
   percentagem: number;
 }
 
+export type TipoEquipamento = 'camiao' | 'viatura' | 'maquina';
+export type LeituraSaida = 'km' | 'horimetro' | 'nenhuma';
+
+export interface Equipamento {
+  chave: string;
+  matricula: string;
+  tipo: TipoEquipamento | null;
+  /** Do último abastecimento. */
+  empresa: string | null;
+  motorista: string | null;
+  /** Últimas leituras registadas. */
+  km: number | null;
+  horimetro: number | null;
+}
+
 export type TipoMovimento = 'SAÍDA' | 'ENTRADA';
 
 export interface MovimentoCombustivel {
@@ -21,6 +36,7 @@ export interface MovimentoCombustivel {
   start_counter: number | string | null;
   end_counter: number | string | null;
   km?: number | string | null;
+  horimetro?: number | string | null;
   notes?: string | null;
   tanque: string | null;
   created_at: string | null;
@@ -37,6 +53,8 @@ export interface FuelIndexResponse {
   movimentos: MovimentoCombustivel[];
   resumo: ResumoCombustivel;
   empresas: string[];
+  /** Só nas versões do servidor com médias. */
+  equipamentos?: Equipamento[];
 }
 
 export interface FuelFiltros {
@@ -55,6 +73,11 @@ export interface StoreSaidaPayload {
   end_counter: number;
   company?: string;
   driver?: string;
+  tipo?: TipoEquipamento;
+  leitura_tipo: LeituraSaida;
+  leitura?: number;
+  sem_leitura?: string;
+  /** O mesmo que leitura, para um servidor ainda sem médias. */
   km?: number;
   notes?: string;
 }

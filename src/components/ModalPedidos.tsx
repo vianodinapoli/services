@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { atenderPedido, recusarPedido } from '@/lib/pedidosApi';
 import type { PedidoCombustivel } from '@/types/pedidos';
-import type { Tanque } from '@/types/fuel';
+import { acharEquipamento, TIPOS_EQUIPAMENTO } from '@/lib/equipamentos';
+import type { Equipamento, Tanque, TipoEquipamento } from '@/types/fuel';
 
 const inputCls =
   'w-full h-12 rounded-xl border border-gray-200 bg-gray-50 px-3.5 text-base text-gray-900 placeholder:text-gray-400 ' +
@@ -16,8 +17,8 @@ function hora(iso: string | null): string {
   return new Date(iso).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
-function Cartao({ p, tanques, empresas, onTratado }: {
-  p: PedidoCombustivel; tanques: Tanque[]; empresas: string[]; onTratado: (msg: string) => void;
+function Cartao({ p, tanques, empresas, equipamentos, onTratado }: {
+  p: PedidoCombustivel; tanques: Tanque[]; empresas: string[]; equipamentos: Equipamento[]; onTratado: (msg: string) => void;
 }) {
   const [aberto, setAberto] = useState<'' | 'atender' | 'recusar'>('');
   const [tank, setTank] = useState('');
@@ -26,6 +27,8 @@ function Cartao({ p, tanques, empresas, onTratado }: {
   const [empresa, setEmpresa] = useState(p.local_tipo === 'empresa' ? p.local : '');
   const [nota, setNota] = useState('');
   const [motivo, setMotivo] = useState('');
+  const [tipo, setTipo] = useState<TipoEquipamento | ''>(p.leitura_tipo === 'horimetro' ? 'maquina' : '');
+  const classificado = !!acharEquipamento(equipamentos, p.matricula)?.tipo;
   const [erro, setErro] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -50,6 +53,7 @@ function Cartao({ p, tanques, empresas, onTratado }: {
     enviar(() => atenderPedido(p.id, {
       tank_id: Number(tank), start_counter: Number(ini), end_counter: Number(fim),
       company: empresa.trim(), notes: nota.trim() || undefined, motivo: aMais ? motivo.trim() : undefined,
+      tipo: classificado || !tipo ? undefined : tipo,
     }));
   }
 
@@ -106,6 +110,13 @@ function Cartao({ p, tanques, empresas, onTratado }: {
             <div><label className={labelCls}>Empresa *</label>
               <input required placeholder="Quem leva o combustível" list={`emp-${p.id}`} maxLength={100} value={empresa} onChange={(e) => setEmpresa(e.target.value)} className={inputCls} />
               <datalist id={`emp-${p.id}`}>{empresas.map((x) => <option key={x} value={x} />)}</datalist></div>
+            {!classificado && (
+              <div><label className={labelCls}>Equipamento *</label>
+                <select required value={tipo} onChange={(e) => setTipo(e.target.value as TipoEquipamento | '')} className={inputCls}>
+                  <option value="">Escolha...</option>
+                  {TIPOS_EQUIPAMENTO.map((t) => <option key={t.valor} value={t.valor}>{t.rotulo}</option>)}
+                </select></div>
+            )}
             <div><label className={labelCls}>Nota</label>
               <input maxLength={150} placeholder="Opcional" value={nota} onChange={(e) => setNota(e.target.value)} className={inputCls} /></div>
           </div>
@@ -135,8 +146,8 @@ function Cartao({ p, tanques, empresas, onTratado }: {
 }
 
 /** Pedidos por atender: o operador da bomba preenche o resto dos dados. */
-export default function ModalPedidos({ pedidos, tanques, empresas, onFechar, onTratado }: {
-  pedidos: PedidoCombustivel[]; tanques: Tanque[]; empresas: string[]; onFechar: () => void; onTratado: (msg: string) => void;
+export default function ModalPedidos({ pedidos, tanques, empresas, equipamentos, onFechar, onTratado }: {
+  pedidos: PedidoCombustivel[]; tanques: Tanque[]; empresas: string[]; equipamentos: Equipamento[]; onFechar: () => void; onTratado: (msg: string) => void;
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Pedidos de combustível">
@@ -147,7 +158,7 @@ export default function ModalPedidos({ pedidos, tanques, empresas, onFechar, onT
         </div>
         <ul className="space-y-3 overflow-y-auto p-4">
           {pedidos.length === 0 && <li className="py-10 text-center text-sm text-gray-500">Sem pedidos por atender.</li>}
-          {pedidos.map((p) => <Cartao key={p.id} p={p} tanques={tanques} empresas={empresas} onTratado={onTratado} />)}
+          {pedidos.map((p) => <Cartao key={p.id} p={p} tanques={tanques} empresas={empresas} equipamentos={equipamentos} onTratado={onTratado} />)}
         </ul>
       </div>
     </div>

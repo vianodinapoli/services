@@ -1,3 +1,5 @@
+import type { TipoEquipamento } from './fuel';
+
 export type LeituraTipo = 'km' | 'horimetro';
 export type LocalTipo = 'empresa' | 'localizacao';
 export type EstadoPedido = 'pendente' | 'atendido' | 'recusado' | 'cancelado';
@@ -42,6 +44,7 @@ export interface AtenderPedido {
   company: string;
   notes?: string;
   motivo?: string;
+  tipo?: TipoEquipamento;
 }
 
 export interface PassoPedido {
