@@ -65,6 +65,8 @@ export default function CombustivelPage() {
   const [leituraTipo, setLeituraTipo] = useState<LeituraSaida>('km');
   const [leitura, setLeitura] = useState<string>('');
   const [semLeitura, setSemLeitura] = useState<string>('');
+  const [destino, setDestino] = useState<string>('');
+  const [destinos, setDestinos] = useState<string[]>([]);
   const [notas, setNotas] = useState<string>('');
 
   // Modal / formulário de entrada (atesto)
@@ -93,6 +95,7 @@ export default function CombustivelPage() {
       setResumo(res.resumo || { saidas: 0, entradas: 0, registos: 0 });
       setEmpresas(res.empresas || []);
       setEquipamentos(res.equipamentos || []);
+      setDestinos(res.destinos || []);
       if (res.tanques?.length) {
         // Saída: só pré-seleciona um tanque que tenha stock; se todos estiverem a 0, fica por indicar.
         setTankSaida((prev) => prev || String(res.tanques.find((t) => Number(t.stock_atual) > 0)?.id ?? ''));
@@ -170,7 +173,7 @@ export default function CombustivelPage() {
   const leituraMenor = ultimaLeitura !== null && leitura !== '' && Number(leitura) < ultimaLeitura;
 
   // O que foi preenchido pela matrícula, para não apagar o que se escreve à mão
-  const auto = useRef<{ tipo: string; company: string; driver: string }>({ tipo: '', company: '', driver: '' });
+  const auto = useRef<{ tipo: string; company: string; driver: string; destino: string }>({ tipo: '', company: '', driver: '', destino: '' });
 
   function mudarTipo(t: TipoEquipamento | '') {
     setTipo(t);
@@ -180,13 +183,14 @@ export default function CombustivelPage() {
   function mudarMatricula(v: string) {
     setPlate(v);
     const e = acharEquipamento(equipamentos, v);
-    const novo = { tipo: e?.tipo ?? '', company: e?.empresa ?? '', driver: e?.motorista ?? '' } as const;
+    const novo = { tipo: e?.tipo ?? '', company: e?.empresa ?? '', driver: e?.motorista ?? '', destino: e?.destino ?? '' } as const;
     const antes = auto.current;
     // Só preenche o que está vazio ou foi preenchido por aqui: o que a pessoa escreveu fica
     const pode = (valor: string, posto: string) => valor === '' || valor === posto;
     if (pode(tipo, antes.tipo)) mudarTipo(novo.tipo);
     if (pode(company, antes.company)) setCompany(novo.company);
     if (pode(driver, antes.driver)) setDriver(novo.driver);
+    if (pode(destino, antes.destino)) setDestino(novo.destino);
     auto.current = novo;
   }
 
@@ -244,6 +248,7 @@ export default function CombustivelPage() {
           leitura: valor,
           sem_leitura: leituraTipo === 'nenhuma' ? semLeitura.trim() : undefined,
           km: leituraTipo === 'km' ? Math.round(valor!) : undefined,
+          destino: destino.trim() || undefined,
           notes: notas.trim() || undefined,
         },
         token || undefined
@@ -253,7 +258,8 @@ export default function CombustivelPage() {
       setStartCounter('');
       setEndCounter('');
       setDriver('');
-      auto.current = { tipo: '', company, driver: '' }; // a empresa fica, mas a próxima matrícula pode mudá-la
+      setDestino('');
+      auto.current = { tipo: '', company, driver: '', destino: '' }; // a empresa fica, mas a próxima matrícula pode mudá-la
       setTipo('');
       setLeituraTipo('km');
       setLeitura('');
@@ -599,6 +605,16 @@ export default function CombustivelPage() {
                   )}
                 </>
               )}
+            </div>
+            <div className="col-span-2">
+              <label className={labelCls} htmlFor="sd-destino">Destino</label>
+              <input id="sd-destino" type="text" list="destinos-list" maxLength={100} autoComplete="off" placeholder="Ex.: Tete" value={destino}
+                onChange={(e) => setDestino(e.target.value)} className={inputCls} />
+              <datalist id="destinos-list">
+                {destinos.map((d) => (
+                  <option key={d} value={d} />
+                ))}
+              </datalist>
             </div>
             <div className="col-span-2">
               <label className={labelCls}>Nota</label>

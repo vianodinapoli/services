@@ -45,6 +45,7 @@ export interface AtenderPedido {
   notes?: string;
   motivo?: string;
   tipo?: TipoEquipamento;
+  destino?: string;
 }
 
 export interface PassoPedido {

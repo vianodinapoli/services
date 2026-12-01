@@ -27,6 +27,7 @@ function Cartao({ p, tanques, empresas, equipamentos, onTratado }: {
   const [empresa, setEmpresa] = useState(p.local_tipo === 'empresa' ? p.local : '');
   const [nota, setNota] = useState('');
   const [motivo, setMotivo] = useState('');
+  const [destino, setDestino] = useState('');
   const [tipo, setTipo] = useState<TipoEquipamento | ''>(p.leitura_tipo === 'horimetro' ? 'maquina' : '');
   const classificado = !!acharEquipamento(equipamentos, p.matricula)?.tipo;
   const [erro, setErro] = useState<string | null>(null);
@@ -53,6 +54,7 @@ function Cartao({ p, tanques, empresas, equipamentos, onTratado }: {
     enviar(() => atenderPedido(p.id, {
       tank_id: Number(tank), start_counter: Number(ini), end_counter: Number(fim),
       company: empresa.trim(), notes: nota.trim() || undefined, motivo: aMais ? motivo.trim() : undefined,
+      destino: destino.trim() || undefined,
       tipo: classificado || !tipo ? undefined : tipo,
     }));
   }
@@ -117,6 +119,8 @@ function Cartao({ p, tanques, empresas, equipamentos, onTratado }: {
                   {TIPOS_EQUIPAMENTO.map((t) => <option key={t.valor} value={t.valor}>{t.rotulo}</option>)}
                 </select></div>
             )}
+            <div><label className={labelCls}>Destino</label>
+              <input maxLength={100} placeholder="Opcional" list="destinos-list" value={destino} onChange={(e) => setDestino(e.target.value)} className={inputCls} /></div>
             <div><label className={labelCls}>Nota</label>
               <input maxLength={150} placeholder="Opcional" value={nota} onChange={(e) => setNota(e.target.value)} className={inputCls} /></div>
           </div>

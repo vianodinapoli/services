@@ -17,6 +17,7 @@ export interface Equipamento {
   /** Do último abastecimento. */
   empresa: string | null;
   motorista: string | null;
+  destino?: string | null;
   /** Últimas leituras registadas. */
   km: number | null;
   horimetro: number | null;
@@ -37,6 +38,7 @@ export interface MovimentoCombustivel {
   end_counter: number | string | null;
   km?: number | string | null;
   horimetro?: number | string | null;
+  destino?: string | null;
   notes?: string | null;
   tanque: string | null;
   created_at: string | null;
@@ -55,6 +57,7 @@ export interface FuelIndexResponse {
   empresas: string[];
   /** Só nas versões do servidor com médias. */
   equipamentos?: Equipamento[];
+  destinos?: string[];
 }
 
 export interface FuelFiltros {
@@ -77,6 +80,7 @@ export interface StoreSaidaPayload {
   leitura_tipo: LeituraSaida;
   leitura?: number;
   sem_leitura?: string;
+  destino?: string;
   /** O mesmo que leitura, para um servidor ainda sem médias. */
   km?: number;
   notes?: string;
