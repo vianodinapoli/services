@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import Notificacoes from '@/components/Notificacoes';
 import PageHeader from '@/components/PageHeader';
 import { cancelarPedido, ErroApi, meusPedidos, URL_PEDIDOS } from '@/lib/pedidosApi';
 import { registarNaFila } from '@/lib/offline';
@@ -96,6 +97,10 @@ export default function PedidosPage() {
   return (
     <>
       <PageHeader title="Pedir combustível" subtitle="O gestor aprova e a bomba completa o abastecimento" />
+
+      <div className="mx-auto max-w-6xl px-4 pt-4 empty:hidden md:px-6">
+        <Notificacoes para="quando um pedido for feito, aprovado, recusado ou atendido" />
+      </div>
 
       <div className="mx-auto grid max-w-6xl gap-5 p-4 pb-28 md:p-6 lg:grid-cols-5">
         <form onSubmit={onSubmit} className="space-y-4 self-start rounded-xl border border-[#e9ecef] bg-white p-5 lg:col-span-3">

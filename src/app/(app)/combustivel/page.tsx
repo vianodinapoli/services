@@ -375,7 +375,7 @@ export default function CombustivelPage() {
         </div>
       </div>
 
-      <Notificacoes para="quando um pedido for aprovado" />
+      <Notificacoes para="quando um pedido for feito, aprovado, recusado ou atendido" />
 
       {/* Alertas */}
       {erro && (

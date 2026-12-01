@@ -130,7 +130,7 @@ export default function ListaPedidosPage() {
       </PageHeader>
 
       <div className="mx-auto max-w-6xl space-y-4 p-4 pb-28 md:p-6">
-        {lista?.pode_aprovar && <Notificacoes para="quando entrar um pedido por aprovar" />}
+        <Notificacoes para="quando um pedido for feito, aprovado, recusado ou atendido" />
 
         <section aria-label="Filtros" className="space-y-3 rounded-xl border border-[#e9ecef] bg-white p-4">
           <div role="group" aria-label="Estado" className="flex flex-wrap gap-2">
