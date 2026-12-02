@@ -112,14 +112,14 @@ export default function PedidosDeTodos() {
               )}>
               {atraso && (
                 <>
-                  {atraso.justificacao && <p className="mb-2 rounded-lg bg-gray-50 p-2 text-sm italic text-gray-600">Última: “{atraso.justificacao.texto}” · {atraso.justificacao.quem}</p>}
+                  {atraso.justificacao && <p className="mb-2 truncate text-xs italic text-gray-500">Última: “{atraso.justificacao.texto}” · {atraso.justificacao.quem}</p>}
                   <div className="flex gap-2">
                     <label className="sr-only" htmlFor={`j${p.id}`}>Justificação do pedido {p.id}</label>
-                    <textarea id={`j${p.id}`} rows={1} maxLength={1000} value={textos[p.id] ?? ''} placeholder="Porque continua pendente? (opcional)"
+                    <textarea id={`j${p.id}`} rows={1} maxLength={1000} value={textos[p.id] ?? ''} placeholder="Justificação (opcional)"
                       onChange={(e) => setTextos((t) => ({ ...t, [p.id]: e.target.value }))}
-                      className="min-h-12 flex-1 resize-none rounded-xl border border-gray-300 px-3 py-3 text-base focus:border-accent focus:outline-none focus:ring-2 focus:ring-red-200" />
+                      className="h-11 min-w-0 flex-1 resize-none rounded-lg border border-gray-300 px-3 py-2.5 text-base leading-5 focus:border-accent focus:outline-none focus:ring-2 focus:ring-red-200" />
                     <button type="button" disabled={!(textos[p.id] ?? '').trim() || aGuardar !== null} onClick={() => justificar(p.id)}
-                      className="h-12 rounded-xl bg-gray-900 px-4 text-sm font-bold text-white disabled:opacity-40">{aGuardar === p.id ? '...' : 'Guardar'}</button>
+                      className="h-11 shrink-0 rounded-lg bg-gray-900 px-4 text-sm font-bold text-white disabled:opacity-40">{aGuardar === p.id ? '...' : 'Guardar'}</button>
                   </div>
                 </>
               )}

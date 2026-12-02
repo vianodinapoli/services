@@ -7,13 +7,16 @@ import type { ArtigoInterno, PedidoInterno } from '@/types/internos';
 /** Visto verde = comprado · cruz vermelha = não vai ser comprado · círculo vazio = por tratar. */
 function Check({ estado }: { estado: ArtigoInterno['estado'] }) {
   if (estado === 'purchased') {
-    return <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-600 text-white"><Icon name="check" className="h-4 w-4" /></span>;
+    return <span title="Comprado" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Icon name="check" className="h-3.5 w-3.5" /></span>;
   }
   if (estado === 'rejected') {
-    return <span className="flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-white"><Icon name="close" className="h-3.5 w-3.5" /></span>;
+    return <span title="Não vai ser comprado" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-600 text-white"><Icon name="close" className="h-3 w-3" /></span>;
   }
-  return <span className="h-6 w-6 rounded-full border-2 border-gray-300 bg-white" />;
+  return <span title="Por tratar" className="h-5 w-5 shrink-0 rounded-full border-2 border-gray-300 bg-white" />;
 }
+
+/** Até aqui mostra todos os artigos; acima disto mostra os primeiros e "+N artigos". */
+const MAX_ARTIGOS = 3;
 
 /** Cartão de um pedido interno com cada artigo e o seu check. `mostrarQuem` para listas com pedidos de várias pessoas. */
 export default function CartaoInterno({ p, mostrarQuem = false, extra, children }: {
@@ -26,10 +29,12 @@ export default function CartaoInterno({ p, mostrarQuem = false, extra, children 
 }) {
   const { total, comprados, recusados } = p.resumo;
   const tratados = comprados + recusados;
+  const visiveis = p.artigos.length > MAX_ARTIGOS + 1 ? p.artigos.slice(0, MAX_ARTIGOS) : p.artigos;
+  const escondidos = p.artigos.length - visiveis.length;
 
   return (
     <article className={`rounded-xl border bg-white ${p.novo ? 'border-accent ring-1 ring-red-100' : 'border-[#e9ecef]'}`}>
-      <Link href={`/pedidos-internos/${p.id}`} className="block rounded-xl p-4 active:bg-gray-50">
+      <Link href={`/pedidos-internos/${p.id}`} className="block rounded-xl p-3 active:bg-gray-50 sm:p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <b className="text-gray-900">Pedido nº {p.id}</b>
@@ -45,31 +50,32 @@ export default function CartaoInterno({ p, mostrarQuem = false, extra, children 
           </div>
         </div>
 
-        <ul className="mt-3 divide-y divide-gray-100 rounded-lg border border-gray-100">
-          {p.artigos.map((a) => (
-            <li key={a.id} className="flex items-center gap-3 px-3 py-2">
+        <ul className="mt-2 space-y-1">
+          {visiveis.map((a) => (
+            <li key={a.id} className="flex items-center gap-2.5">
               <Check estado={a.estado} />
-              <div className="min-w-0 flex-1">
-                <p className={`break-words text-sm ${a.estado === 'rejected' ? 'text-gray-400 line-through' : a.estado === 'purchased' ? 'text-gray-900' : 'text-gray-700'}`}>
-                  <b className="font-semibold">{a.quantidade}×</b> {a.nome}
-                </p>
-                {a.destino && <p className="truncate text-xs text-gray-400">{a.destino}</p>}
-              </div>
-              <span className={`shrink-0 text-xs font-medium ${a.estado === 'purchased' ? 'text-emerald-700' : a.estado === 'rejected' ? 'text-red-600' : 'text-gray-400'}`}>
+              <p className={`min-w-0 flex-1 truncate text-sm ${a.estado === 'rejected' ? 'text-gray-400 line-through' : 'text-gray-800'}`}>
+                <b className="font-semibold">{a.quantidade}×</b> {a.nome}
+                {a.destino && <span className="text-xs text-gray-400"> · {a.destino}</span>}
+              </p>
+              <span className={`hidden shrink-0 text-xs font-medium sm:inline ${a.estado === 'purchased' ? 'text-emerald-700' : a.estado === 'rejected' ? 'text-red-600' : 'text-gray-400'}`}>
                 {a.estado === 'purchased' ? 'Comprado' : a.estado === 'rejected' ? 'Não comprado' : 'Por tratar'}
               </span>
             </li>
           ))}
+          {escondidos > 0 && <li className="pl-7 text-xs font-semibold text-accent">+{escondidos} artigos · ver todos</li>}
         </ul>
 
-        {total > 0 && (
-          <div className="mt-2">
-            <div className="flex h-1.5 overflow-hidden rounded-full bg-gray-100" aria-hidden="true">
+        {total > 1 && (
+          <div className="mt-2 flex items-center gap-2">
+            <div className="flex h-1 flex-1 overflow-hidden rounded-full bg-gray-100" aria-hidden="true">
               <div className="bg-emerald-500" style={{ width: `${(comprados / total) * 100}%` }} />
               <div className="bg-red-400" style={{ width: `${(recusados / total) * 100}%` }} />
             </div>
-            <p className="mt-1 text-xs text-gray-500">
-              {comprados} de {total} comprados{recusados > 0 && ` · ${recusados} não vão ser comprados`}{tratados < total && ` · ${total - tratados} por tratar`}
+            <p className="shrink-0 text-xs text-gray-500">
+              <span className="text-emerald-700">{comprados}✓</span>
+              {recusados > 0 && <span className="text-red-600"> · {recusados}✗</span>}
+              {tratados < total && <span> · {total - tratados} por tratar</span>}
             </p>
           </div>
         )}
@@ -78,7 +84,7 @@ export default function CartaoInterno({ p, mostrarQuem = false, extra, children 
           <p className="mt-2 truncate rounded-lg bg-gray-50 px-3 py-1.5 text-sm text-gray-600"><b>{p.ultima_mensagem.quem}:</b> {p.ultima_mensagem.texto}</p>
         )}
       </Link>
-      {children && <div className="border-t border-gray-100 px-4 pb-4 pt-3">{children}</div>}
+      {children && <div className="border-t border-gray-100 px-3 pb-3 pt-2.5 sm:px-4 sm:pb-4">{children}</div>}
     </article>
   );
 }
