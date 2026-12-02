@@ -9,6 +9,9 @@ export const PEDIR = 'combustivel pedir';
 export const LISTA = 'combustivel lista';
 /** Gestor com a página atribuída, ou super-admin. Vem calculado do servidor. */
 export const APROVAR = 'aprovar-combustivel';
+export const INTERNOS = 'pedidos internos tablet';
+/** Quem trata os pedidos internos na central: abre-os a partir dos avisos. */
+export const CENTRAL_PEDIDOS = 'acesso pedidos';
 
 /** null = sessão antiga, sem permissões no cookie: mostra tudo, como antes. */
 export function lerPermissoes(raw?: string): string[] | null {
@@ -29,7 +32,7 @@ export function lerPermissoes(raw?: string): string[] | null {
 /** Basta ter uma delas. */
 export const pode = (permissoes: string[] | null, ...quais: string[]) => permissoes === null || quais.some((p) => permissoes.includes(p));
 
-const PAGINAS: { caminho: string; quais: string[] }[] = [
+const PAGINAS: { caminho: string; quais: string[]; exacto?: boolean }[] = [
   { caminho: '/operacoes', quais: [DESCARGAS] },
   { caminho: '/operations', quais: [DESCARGAS] },
   { caminho: '/discharges', quais: [DESCARGAS] },
@@ -37,10 +40,13 @@ const PAGINAS: { caminho: string; quais: string[] }[] = [
   { caminho: '/combustivel', quais: [COMBUSTIVEL] },
   { caminho: '/pedidos/lista', quais: [PEDIR, LISTA, APROVAR] },
   { caminho: '/pedidos', quais: [PEDIR] },
+  { caminho: '/pedidos-internos', quais: [INTERNOS], exacto: true },
+  { caminho: '/pedidos-internos/novo', quais: [INTERNOS] },
+  { caminho: '/pedidos-internos', quais: [INTERNOS, CENTRAL_PEDIDOS] },
 ];
 
 export function podeAbrir(permissoes: string[] | null, caminho: string): boolean {
-  const p = PAGINAS.find((x) => caminho === x.caminho || caminho.startsWith(x.caminho + '/'));
+  const p = PAGINAS.find((x) => caminho === x.caminho || (!x.exacto && caminho.startsWith(x.caminho + '/')));
   return !p || pode(permissoes, ...p.quais);
 }
 
@@ -51,5 +57,6 @@ export function paginaInicial(permissoes: string[] | null): string {
   if (pode(permissoes, APROVAR)) return '/pedidos/lista?estado=pendente';
   if (pode(permissoes, PEDIR)) return '/pedidos';
   if (pode(permissoes, LISTA)) return '/pedidos/lista';
+  if (pode(permissoes, INTERNOS)) return '/pedidos-internos';
   return '/sem-acesso';
 }

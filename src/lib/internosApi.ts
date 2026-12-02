@@ -1,0 +1,39 @@
+import { ErroApi } from '@/lib/pedidosApi';
+import type { PassoInterno, PedidoInterno } from '@/types/internos';
+
+export const URL_INTERNOS = '/api/laravel/pedidos-internos';
+
+async function pedir<T>(url: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      credentials: 'include',
+      cache: 'no-store',
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ErroApi('Sem ligação ao servidor. Verifique a rede e tente novamente.', 0);
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const campos = data?.errors ? Object.values(data.errors).flat().join(' ') : '';
+    throw new ErroApi(String(campos || data?.message || `Erro HTTP ${res.status}`), res.status);
+  }
+  return data as T;
+}
+
+export const meusInternos = () => pedir<{ pedidos: PedidoInterno[]; destinos: string[] }>(URL_INTERNOS);
+export const verInterno = (id: number) => pedir<PedidoInterno>(`${URL_INTERNOS}/${id}`);
+export const escreverInterno = (id: number, texto: string, avisar: number[] = []) => pedir<{ linha: PassoInterno[] }>(`${URL_INTERNOS}/${id}/mensagens`, { texto, avisar });
+export const pessoasParaAvisar = () => pedir<{ pessoas: { id: number; name: string }[] }>(`${URL_INTERNOS}/pessoas`);
+
+export const ESTADOS_INTERNOS: Record<string, string> = {
+  Pendente: 'bg-amber-100 text-amber-800',
+  'Em processo': 'bg-blue-100 text-blue-800',
+  Aprovado: 'bg-emerald-100 text-emerald-800',
+  Rejeitado: 'bg-red-100 text-red-700',
+  Finalizado: 'bg-gray-200 text-gray-700',
+};
+export const URGENCIAS: Record<string, string> = { Normal: 'text-gray-600', Alta: 'text-amber-700', Crítica: 'text-red-700' };

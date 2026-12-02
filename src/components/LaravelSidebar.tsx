@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icon } from './icons';
 import { desligar as desligarPush } from '@/lib/push';
-import { APROVAR, COMBUSTIVEL, DESCARGAS, LISTA, PEDIR, pode } from '@/lib/permissoes';
+import { APROVAR, COMBUSTIVEL, DESCARGAS, INTERNOS, LISTA, PEDIR, pode } from '@/lib/permissoes';
+import { meusInternos } from '@/lib/internosApi';
 
 const GRUPOS = [
   {
@@ -19,6 +20,13 @@ const GRUPOS = [
       // sub: aparece como extensão do item de cima; quem não o vê, tem-no como item normal
       { href: '/pedidos', label: 'Pedir combustível', icon: 'inbox' as const, match: ['/pedidos'], permissao: [PEDIR], sub: true, exacto: true },
       { href: '/pedidos/lista', label: 'Lista de pedidos', icon: 'list' as const, match: ['/pedidos/lista'], permissao: [PEDIR, LISTA, APROVAR], sub: true, porAprovar: true },
+    ],
+  },
+  {
+    titulo: 'Pedidos internos',
+    itens: [
+      { href: '/pedidos-internos', label: 'Os meus pedidos', icon: 'list' as const, match: ['/pedidos-internos'], permissao: [INTERNOS], novidades: true },
+      { href: '/pedidos-internos/novo', label: 'Novo pedido', icon: 'plus' as const, match: ['/pedidos-internos/novo'], permissao: [INTERNOS], sub: true },
     ],
   },
   {
@@ -61,6 +69,19 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
     window.addEventListener('pedidos-mudaram', ver);
     return () => { clearInterval(t); window.removeEventListener('pedidos-mudaram', ver); };
   }, [aprova]);
+
+  // Pedidos internos com novidades da central
+  const internos = pode(permissoes, INTERNOS);
+  const [novidades, setNovidades] = useState(0);
+  useEffect(() => {
+    if (!internos) { setNovidades(0); return; }
+    const ver = () => {
+      if (document.visibilityState === 'visible') meusInternos().then((r) => setNovidades(r.pedidos.filter((p) => p.novo).length)).catch(() => {});
+    };
+    ver();
+    const t = setInterval(ver, 30000);
+    return () => clearInterval(t);
+  }, [internos, pathname]);
 
   const alternar = () => {
     const v = !recolhida;
@@ -151,7 +172,8 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
               </div>
               {g.itens.map((i, n) => {
                 const sub = 'sub' in i && i.sub && n > 0;
-                const ativo = i.match.some((r) => pathname === r || (!('exacto' in i && i.exacto) && pathname.startsWith(r + '/')));
+                const ativo = i.match.some((r) => pathname === r || (!('exacto' in i && i.exacto) && pathname.startsWith(r + '/')))
+                  && !(i.href === '/pedidos-internos' && pathname === '/pedidos-internos/novo');
                 return (
                   <Link
                     key={i.href}
@@ -167,6 +189,9 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
                   >
                     <Icon name={i.icon} className={`${sub ? 'h-4 w-4' : 'h-5 w-5'} shrink-0 ${ativo ? 'text-accent' : 'text-slate-400'}`} />
                     <span className={recolhida ? 'md:hidden' : ''}>{i.label}</span>
+                    {'novidades' in i && i.novidades && novidades > 0 && (
+                      <span aria-label={`${novidades} com novidades`} className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] font-bold text-white ${recolhida ? 'md:absolute md:right-1 md:top-1' : 'ml-auto'}`}>{novidades}</span>
+                    )}
                     {'porAprovar' in i && i.porAprovar && porAprovar > 0 && (
                       <span aria-label={`${porAprovar} por aprovar`} className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] font-bold text-white ${recolhida ? 'md:absolute md:right-1 md:top-1' : 'ml-auto'}`}>{porAprovar}</span>
                     )}
