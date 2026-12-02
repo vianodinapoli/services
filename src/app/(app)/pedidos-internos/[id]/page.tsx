@@ -15,6 +15,7 @@ function textoDoPasso(p: PassoInterno): string {
   if (p.tipo === 'estado') return `Estado: ${p.dados?.de ? `${p.dados.de} → ` : ''}${p.dados?.para ?? ''}`;
   if (p.tipo === 'item') return `${p.dados?.artigo}: ${p.dados?.para}`;
   if (p.tipo === 'editado') return 'Pedido editado pela central';
+  if (p.tipo === 'justificacao') return `Ainda pendente (${p.dados?.dias ?? '?'} dias): ${p.texto ?? ''}`;
   return '';
 }
 

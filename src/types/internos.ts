@@ -12,12 +12,12 @@ export interface ArtigoInterno {
 
 export interface PassoInterno {
   id: number;
-  tipo: 'criado' | 'estado' | 'item' | 'editado' | 'mensagem';
+  tipo: 'criado' | 'estado' | 'item' | 'editado' | 'mensagem' | 'justificacao';
   quem: string | null;
   eu: boolean;
   do_pedinte: boolean;
   texto: string | null;
-  dados: { de?: string; para?: string; artigo?: string; avisados?: string[] } | null;
+  dados: { de?: string; para?: string; artigo?: string; avisados?: string[]; dias?: number } | null;
   em: string | null;
 }
 

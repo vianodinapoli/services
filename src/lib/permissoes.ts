@@ -42,6 +42,7 @@ const PAGINAS: { caminho: string; quais: string[]; exacto?: boolean }[] = [
   { caminho: '/pedidos', quais: [PEDIR] },
   { caminho: '/pedidos-internos', quais: [INTERNOS], exacto: true },
   { caminho: '/pedidos-internos/novo', quais: [INTERNOS] },
+  { caminho: '/pedidos-internos/pendentes', quais: [CENTRAL_PEDIDOS] },
   { caminho: '/pedidos-internos', quais: [INTERNOS, CENTRAL_PEDIDOS] },
 ];
 

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icon } from './icons';
 import { desligar as desligarPush } from '@/lib/push';
-import { APROVAR, COMBUSTIVEL, DESCARGAS, INTERNOS, LISTA, PEDIR, pode } from '@/lib/permissoes';
+import { APROVAR, CENTRAL_PEDIDOS, COMBUSTIVEL, DESCARGAS, INTERNOS, LISTA, PEDIR, pode } from '@/lib/permissoes';
 import { meusInternos } from '@/lib/internosApi';
 
 const GRUPOS = [
@@ -27,6 +27,7 @@ const GRUPOS = [
     itens: [
       { href: '/pedidos-internos', label: 'Os meus pedidos', icon: 'list' as const, match: ['/pedidos-internos'], permissao: [INTERNOS], novidades: true },
       { href: '/pedidos-internos/novo', label: 'Novo pedido', icon: 'plus' as const, match: ['/pedidos-internos/novo'], permissao: [INTERNOS], sub: true },
+      { href: '/pedidos-internos/pendentes', label: 'Pendentes', icon: 'alert' as const, match: ['/pedidos-internos/pendentes'], permissao: [CENTRAL_PEDIDOS], sub: true },
     ],
   },
   {
@@ -173,7 +174,7 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
               {g.itens.map((i, n) => {
                 const sub = 'sub' in i && i.sub && n > 0;
                 const ativo = i.match.some((r) => pathname === r || (!('exacto' in i && i.exacto) && pathname.startsWith(r + '/')))
-                  && !(i.href === '/pedidos-internos' && pathname === '/pedidos-internos/novo');
+                  && !(i.href === '/pedidos-internos' && ['/pedidos-internos/novo', '/pedidos-internos/pendentes'].includes(pathname));
                 return (
                   <Link
                     key={i.href}

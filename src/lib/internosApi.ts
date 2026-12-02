@@ -27,6 +27,17 @@ async function pedir<T>(url: string, body?: unknown): Promise<T> {
 export const meusInternos = () => pedir<{ pedidos: PedidoInterno[]; destinos: string[] }>(URL_INTERNOS);
 export const verInterno = (id: number) => pedir<PedidoInterno>(`${URL_INTERNOS}/${id}`);
 export const escreverInterno = (id: number, texto: string, avisar: number[] = []) => pedir<{ linha: PassoInterno[] }>(`${URL_INTERNOS}/${id}/mensagens`, { texto, avisar });
+export interface PendenteInterno {
+  id: number;
+  pedido_por: string | null;
+  urgencia: string;
+  dias: number;
+  criado_em: string | null;
+  artigos: string[];
+  justificacao: { texto: string; quem: string | null; em: string | null } | null;
+}
+export const pendentesInternos = () => pedir<{ pedidos: PendenteInterno[] }>(`${URL_INTERNOS}/pendentes`);
+export const justificarInterno = (id: number, texto: string) => pedir<{ message: string }>(`${URL_INTERNOS}/${id}/justificar`, { texto });
 export const pessoasParaAvisar = () => pedir<{ pessoas: { id: number; name: string }[] }>(`${URL_INTERNOS}/pessoas`);
 
 export const ESTADOS_INTERNOS: Record<string, string> = {
