@@ -5,8 +5,9 @@ import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import Notificacoes from '@/components/Notificacoes';
 import { ErroApi } from '@/lib/pedidosApi';
-import { ESTADOS_INTERNOS, meusInternos, URGENCIAS } from '@/lib/internosApi';
-import { hora, sessaoExpirada } from '@/lib/pedidosUi';
+import CartaoInterno from '@/components/CartaoInterno';
+import { meusInternos } from '@/lib/internosApi';
+import { sessaoExpirada } from '@/lib/pedidosUi';
 import type { PedidoInterno } from '@/types/internos';
 
 export default function MeusPedidosInternos() {
@@ -49,28 +50,7 @@ export default function MeusPedidosInternos() {
 
         <ul className="space-y-3">
           {pedidos?.map((p) => (
-            <li key={p.id}>
-              <Link href={`/pedidos-internos/${p.id}`}
-                className={`block rounded-xl border bg-white p-4 active:bg-gray-50 ${p.novo ? 'border-accent ring-1 ring-red-100' : 'border-[#e9ecef]'}`}>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <b className="text-gray-900">Pedido nº {p.id}</b>
-                    {p.novo && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-white">Novidade</span>}
-                    <div className="text-xs text-gray-500">{hora(p.criado_em, true)} · <span className={URGENCIAS[p.urgencia]}>{p.urgencia}</span></div>
-                  </div>
-                  <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-bold ${ESTADOS_INTERNOS[p.estado] ?? 'bg-gray-100'}`}>{p.estado}</span>
-                </div>
-                <p className="mt-2 line-clamp-2 break-words text-sm text-gray-700">
-                  {p.artigos.map((a) => `${a.quantidade}× ${a.nome}`).join(' · ')}
-                </p>
-                {(p.resumo.comprados > 0 || p.resumo.recusados > 0) && (
-                  <p className="mt-1 text-xs text-gray-500">{p.resumo.comprados} de {p.resumo.total} comprados{p.resumo.recusados > 0 && ` · ${p.resumo.recusados} não vão ser comprados`}</p>
-                )}
-                {p.ultima_mensagem && (
-                  <p className="mt-2 truncate rounded-lg bg-gray-50 px-3 py-1.5 text-sm text-gray-600"><b>{p.ultima_mensagem.quem}:</b> {p.ultima_mensagem.texto}</p>
-                )}
-              </Link>
-            </li>
+            <li key={p.id}><CartaoInterno p={p} /></li>
           ))}
         </ul>
       </div>

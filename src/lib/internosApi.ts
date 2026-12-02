@@ -37,7 +37,17 @@ export interface PendenteInterno {
   justificacao: { texto: string; quem: string | null; em: string | null } | null;
 }
 export const pendentesInternos = () => pedir<{ pedidos: PendenteInterno[] }>(`${URL_INTERNOS}/pendentes`);
-export const justificarInterno = (id: number, texto: string) => pedir<{ message: string }>(`${URL_INTERNOS}/${id}/justificar`, { texto });
+export type GrupoInterno = 'pendentes' | 'andamento' | 'recusados' | 'resolvidos' | 'todos';
+export const GRUPOS_INTERNOS: { id: GrupoInterno; label: string }[] = [
+  { id: 'pendentes', label: 'Pendentes' },
+  { id: 'andamento', label: 'Em andamento' },
+  { id: 'recusados', label: 'Recusados' },
+  { id: 'resolvidos', label: 'Resolvidos' },
+  { id: 'todos', label: 'Todos' },
+];
+export const todosInternos = (grupo: GrupoInterno) =>
+  pedir<{ grupo: GrupoInterno; contagens: Record<GrupoInterno, number>; pedidos: PedidoInterno[] }>(`${URL_INTERNOS}/todos?grupo=${grupo}`);
+export const justificarInterno =(id: number, texto: string) => pedir<{ message: string }>(`${URL_INTERNOS}/${id}/justificar`, { texto });
 export const pessoasParaAvisar = () => pedir<{ pessoas: { id: number; name: string }[] }>(`${URL_INTERNOS}/pessoas`);
 
 export const ESTADOS_INTERNOS: Record<string, string> = {
