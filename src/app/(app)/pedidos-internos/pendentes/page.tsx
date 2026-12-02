@@ -32,6 +32,8 @@ export default function PedidosDeTodos() {
   const [textos, setTextos] = useState<Record<number, string>>({});
   const [aviso, setAviso] = useState<string | null>(null);
   const [aGuardar, setAGuardar] = useState<number | null>(null);
+  /** Pedido com a caixa de justificação aberta (só uma de cada vez). */
+  const [aberto, setAberto] = useState<number | null>(null);
   const ocupado = useRef(false);
   const pedidoActual = useRef(0);
 
@@ -67,6 +69,7 @@ export default function PedidosDeTodos() {
     try {
       setAviso((await justificarInterno(id, texto)).message);
       setTextos((t) => ({ ...t, [id]: '' }));
+      setAberto(null);
       await carregar(grupo);
     } catch (e) {
       setAviso(e instanceof Error ? e.message : 'Não foi possível guardar.');
@@ -112,15 +115,28 @@ export default function PedidosDeTodos() {
               )}>
               {atraso && (
                 <>
-                  {atraso.justificacao && <p className="mb-2 truncate text-xs italic text-gray-500">Última: “{atraso.justificacao.texto}” · {atraso.justificacao.quem}</p>}
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-2">
+                    <p className="min-w-0 flex-1 truncate text-xs italic text-gray-500">
+                      {atraso.justificacao ? `“${atraso.justificacao.texto}” · ${atraso.justificacao.quem}` : 'Sem justificação'}
+                    </p>
+                    {aberto !== p.id && (
+                      <button type="button" onClick={() => setAberto(p.id)}
+                        className="h-9 shrink-0 rounded-lg border border-gray-300 px-3 text-xs font-semibold text-gray-700 active:bg-gray-100">
+                        Justificar
+                      </button>
+                    )}
+                  </div>
+                  {aberto === p.id && <div className="mt-2 flex gap-2">
                     <label className="sr-only" htmlFor={`j${p.id}`}>Justificação do pedido {p.id}</label>
-                    <textarea id={`j${p.id}`} rows={1} maxLength={1000} value={textos[p.id] ?? ''} placeholder="Justificação (opcional)"
+                    <input id={`j${p.id}`} type="text" maxLength={1000} autoFocus enterKeyHint="send" value={textos[p.id] ?? ''} placeholder="Motivo do atraso"
                       onChange={(e) => setTextos((t) => ({ ...t, [p.id]: e.target.value }))}
-                      className="h-11 min-w-0 flex-1 resize-none rounded-lg border border-gray-300 px-3 py-2.5 text-base leading-5 focus:border-accent focus:outline-none focus:ring-2 focus:ring-red-200" />
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); justificar(p.id); } }}
+                      className="h-11 min-w-0 flex-1 rounded-lg border border-gray-300 px-3 text-base focus:border-accent focus:outline-none focus:ring-2 focus:ring-red-200" />
                     <button type="button" disabled={!(textos[p.id] ?? '').trim() || aGuardar !== null} onClick={() => justificar(p.id)}
                       className="h-11 shrink-0 rounded-lg bg-gray-900 px-4 text-sm font-bold text-white disabled:opacity-40">{aGuardar === p.id ? '...' : 'Guardar'}</button>
-                  </div>
+                    <button type="button" aria-label="Fechar" onClick={() => setAberto(null)}
+                      className="flex h-11 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 active:bg-gray-100">✕</button>
+                  </div>}
                 </>
               )}
             </CartaoInterno>
