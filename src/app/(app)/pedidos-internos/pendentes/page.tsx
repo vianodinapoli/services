@@ -121,7 +121,7 @@ export default function PedidosDeTodos() {
                     </p>
                     {aberto !== p.id && (
                       <button type="button" onClick={() => setAberto(p.id)}
-                        className="h-9 shrink-0 rounded-lg border border-gray-300 px-3 text-xs font-semibold text-gray-700 active:bg-gray-100">
+                        className="-my-2 shrink-0 px-1 py-2 text-xs font-semibold text-accent underline-offset-2 active:underline">
                         Justificar
                       </button>
                     )}

@@ -84,7 +84,7 @@ export default function CartaoInterno({ p, mostrarQuem = false, extra, children 
           <p className="mt-2 truncate rounded-lg bg-gray-50 px-3 py-1.5 text-sm text-gray-600"><b>{p.ultima_mensagem.quem}:</b> {p.ultima_mensagem.texto}</p>
         )}
       </Link>
-      {children && <div className="border-t border-gray-100 px-3 pb-3 pt-2.5 sm:px-4 sm:pb-4">{children}</div>}
+      {children && <div className="border-t border-gray-100 px-3 py-2 sm:px-4">{children}</div>}
     </article>
   );
 }
