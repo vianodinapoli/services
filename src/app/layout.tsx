@@ -12,11 +12,11 @@ const dm = DM_Sans({ subsets: ['latin'], variable: '--font-dm' });
 const syne = Syne({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-syne' });
 
 export const metadata: Metadata = {
-  title: 'SGL - Descargas',
-  applicationName: 'SGL - Descargas',
+  title: 'SGO - GRUPO FEM',
+  applicationName: 'SGO - GRUPO FEM',
   appleWebApp: {
     capable: true,
-    title: 'Grupo FEM',
+    title: 'SGO FEM',
     statusBarStyle: 'default',
   },
   icons: { apple: '/apple-touch-icon.png' },

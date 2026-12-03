@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Descargas",
-    short_name: "Descargas",
+    name: "SGO - GRUPO FEM",
+    short_name: "SGO FEM",
     start_url: "/",
     scope: "/",
     display: "standalone",

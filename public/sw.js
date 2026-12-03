@@ -1,4 +1,4 @@
-// Service worker do SGL - Descargas.
+// Service worker do SGO - GRUPO FEM.
 // - Os dados das descargas têm de ser sempre os mais recentes: as páginas vão sempre à rede primeiro.
 //   A cópia guardada só é usada se a rede falhar ou o servidor responder com erro (ex.: Laravel em baixo).
 // - Nunca toca em /api/. Os lançamentos pendentes vivem em IndexedDB (lib/offline.ts).

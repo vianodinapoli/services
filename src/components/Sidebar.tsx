@@ -66,7 +66,7 @@ export default function Sidebar({ user }: { user: { name: string; role: string }
           <Icon name="menu" />
         </button>
         <img src="/nitro-logo.png" alt="Nitro S.A" className="h-8 w-8 object-contain" />
-        <span className="font-display text-base font-bold tracking-tight text-slate-900">SGT - GRUPO FEM</span>
+        <span className="font-display text-base font-bold tracking-tight text-slate-900">SGO - GRUPO FEM</span>
       </div>
 
       {aberto && (
@@ -94,7 +94,7 @@ export default function Sidebar({ user }: { user: { name: string; role: string }
 
           <div className={`min-w-0 flex-1 ${recolhida ? 'md:hidden' : ''}`}>
             <div className="truncate font-display text-base font-bold leading-tight tracking-tight text-slate-900">
-              SGT - GRUPO FEM
+              SGO - GRUPO FEM
             </div>
             <div className="text-xs text-slate-500">Sistema de Gestão</div>
           </div>
