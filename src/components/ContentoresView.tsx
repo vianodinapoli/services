@@ -88,7 +88,7 @@ export default function ContentoresView({ data }: { data: ContentoresData }) {
           <h1 className="text-xl font-bold text-slate-800">Contentores</h1>
           <p className="text-xs text-slate-400">Gestão do parque: o que está no recinto, em trânsito e há quantos dias</p>
         </div>
-        <button onClick={() => { setErros([]); setModal({ id: null, form: vazio(tipos[0] ?? '20GP') }); }}
+        <button data-grava onClick={() => { setErros([]); setModal({ id: null, form: vazio(tipos[0] ?? '20GP') }); }}
                 className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900">+ Novo contentor</button>
       </div>
 
@@ -192,8 +192,8 @@ export default function ContentoresView({ data }: { data: ContentoresData }) {
                       )}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2 text-right">
-                      <button title="Editar" onClick={() => { setErros([]); setModal({ id: c.id, form: doContentor(c) }); }} className="mr-1 rounded-md border px-2 py-1 text-xs text-slate-500 hover:bg-slate-50">✎</button>
-                      <button title="Apagar" onClick={() => apagar(c)} className="rounded-md border px-2 py-1 text-xs text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600">🗑</button>
+                      <button data-grava title="Editar" onClick={() => { setErros([]); setModal({ id: c.id, form: doContentor(c) }); }} className="mr-1 rounded-md border px-2 py-1 text-xs text-slate-500 hover:bg-slate-50">✎</button>
+                      <button data-grava title="Apagar" onClick={() => apagar(c)} className="rounded-md border px-2 py-1 text-xs text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600">🗑</button>
                     </td>
                   </tr>
                 );

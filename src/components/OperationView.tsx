@@ -76,13 +76,13 @@ export default function OperationView({ operation: op, discharges }: { operation
         <div className="flex gap-2 text-xs font-bold">
           {!op.archived ? (
             <>
-              <Link href={`/operations/${op.id}/edit`} className="rounded-lg border border-blue-600 px-3 py-1.5 text-blue-600">Editar operação</Link>
-              <button onClick={async () => { if (confirm('Enviar esta operação para o arquivo?')) { await fetch(`${API}/operations/${op.id}/archive`, { method: 'PATCH', credentials: 'include' }); router.refresh(); } }}
+              <Link data-grava href={`/operations/${op.id}/edit`} className="rounded-lg border border-blue-600 px-3 py-1.5 text-blue-600">Editar operação</Link>
+              <button data-grava onClick={async () => { if (confirm('Enviar esta operação para o arquivo?')) { await fetch(`${API}/operations/${op.id}/archive`, { method: 'PATCH', credentials: 'include' }); router.refresh(); } }}
                       className="rounded-lg border border-slate-800 px-3 py-1.5">Arquivar</button>
-              <Link href={`/discharges/new?operation_id=${op.id}`} className="rounded-lg bg-blue-600 px-3 py-1.5 text-white">+ Nova descarga</Link>
+              <Link data-grava href={`/discharges/new?operation_id=${op.id}`} className="rounded-lg bg-blue-600 px-3 py-1.5 text-white">+ Nova descarga</Link>
             </>
           ) : (
-            <button onClick={async () => { if (confirm('Reactivar esta operação?')) { await fetch(`${API}/operations/${op.id}/restore`, { method: 'PATCH', credentials: 'include' }); router.refresh(); } }}
+            <button data-grava onClick={async () => { if (confirm('Reactivar esta operação?')) { await fetch(`${API}/operations/${op.id}/restore`, { method: 'PATCH', credentials: 'include' }); router.refresh(); } }}
                     className="rounded-lg border border-amber-500 px-3 py-1.5 text-amber-600">Reactivar</button>
           )}
         </div>
@@ -279,7 +279,7 @@ export default function OperationView({ operation: op, discharges }: { operation
                   <td className="px-2.5 py-1.5">
                     <div className="flex items-center justify-center gap-1">
                       {ativo && (
-                        <button onClick={() => setWeigh(d)}
+                        <button data-grava onClick={() => setWeigh(d)}
                                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white ${d.status === 'weighing' ? 'bg-orange-500' : 'bg-green-600'}`}>
                           {labelBalanca(d)}
                         </button>
@@ -290,8 +290,8 @@ export default function OperationView({ operation: op, discharges }: { operation
                       )}
                       <Link href={`/discharges/${d.id}`} title="Ver" className="rounded border px-2 text-xs text-blue-600">👁</Link>
                       {!op.archived && (<>
-                        <Link href={`/discharges/${d.id}/edit`} title="Editar" className="rounded border px-2 text-xs text-amber-600">✎</Link>
-                        <button onClick={() => apagar(d)} title="Eliminar" className="rounded border px-2 text-xs text-red-600">🗑</button>
+                        <Link data-grava href={`/discharges/${d.id}/edit`} title="Editar" className="rounded border px-2 text-xs text-amber-600">✎</Link>
+                        <button data-grava onClick={() => apagar(d)} title="Eliminar" className="rounded border px-2 text-xs text-red-600">🗑</button>
                       </>)}
                     </div>
                   </td>

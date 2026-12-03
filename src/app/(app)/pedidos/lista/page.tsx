@@ -126,7 +126,7 @@ export default function ListaPedidosPage() {
   return (
     <>
       <PageHeader title="Lista de pedidos" subtitle={lista ? (todos ? 'Todos os pedidos de combustível' : 'Os meus pedidos de combustível') : 'Pedidos de combustível'}>
-        {lista?.pode_pedir !== false && <Link href="/pedidos" className="flex h-11 items-center rounded-lg bg-accent px-4 text-sm font-bold text-white">Novo pedido</Link>}
+        {lista?.pode_pedir !== false && <Link data-grava href="/pedidos" className="flex h-11 items-center rounded-lg bg-accent px-4 text-sm font-bold text-white">Novo pedido</Link>}
       </PageHeader>
 
       <div className="mx-auto max-w-6xl space-y-4 p-4 pb-28 md:p-6">
@@ -252,17 +252,17 @@ export default function ListaPedidosPage() {
                   </button>
                   {p.estado === 'pendente' && lista.pode_aprovar && (
                     <>
-                      <button type="button" disabled={aFazer !== null} onClick={() => fazer(p.id, () => aprovarPedido(p.id))}
+                      <button data-grava type="button" disabled={aFazer !== null} onClick={() => fazer(p.id, () => aprovarPedido(p.id))}
                         className="h-11 rounded-lg bg-emerald-600 px-5 text-sm font-bold text-white disabled:opacity-50">{aFazer === p.id ? 'A guardar...' : 'Aprovar'}</button>
-                      <button type="button" disabled={aFazer !== null} onClick={() => { setMotivo(''); setARecusar(aRecusar === p.id ? null : p.id); }}
+                      <button data-grava type="button" disabled={aFazer !== null} onClick={() => { setMotivo(''); setARecusar(aRecusar === p.id ? null : p.id); }}
                         className="h-11 rounded-lg border border-red-200 bg-white px-4 text-sm font-semibold text-red-700 disabled:opacity-50">Recusar</button>
                     </>
                   )}
                   {(p.estado === 'aprovado' || (p.estado === 'pendente' && lista.pode_aprovar === undefined)) && (lista.pode_atender ?? todos) && (
-                    <Link href="/combustivel?pedidos" className="flex h-11 items-center rounded-lg bg-emerald-600 px-4 text-sm font-bold text-white">Atender</Link>
+                    <Link data-grava href="/combustivel?pedidos" className="flex h-11 items-center rounded-lg bg-emerald-600 px-4 text-sm font-bold text-white">Atender</Link>
                   )}
                   {(p.estado === 'pendente' || p.estado === 'aprovado') && p.meu && (
-                    <button type="button" disabled={aFazer !== null} onClick={() => cancelar(p.id, p.matricula)} className={botao}>Cancelar pedido</button>
+                    <button data-grava type="button" disabled={aFazer !== null} onClick={() => cancelar(p.id, p.matricula)} className={botao}>Cancelar pedido</button>
                   )}
                 </div>
                 {aRecusar === p.id && p.estado === 'pendente' && (

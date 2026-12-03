@@ -274,6 +274,7 @@ export default function LinhaCamiao({
           {/* Editar: só gestor */}
           {podeEditar && editarHref && (
             <Link
+              data-grava
               href={editarHref}
               scroll={false}
               aria-label={`Editar camião ${d.matricula}`}

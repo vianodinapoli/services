@@ -85,3 +85,25 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .bar-loader { animation-duration: 6s; }
 }
+
+/* ── Conta de visita: só ver ──
+   Botões de registar/editar/apagar (data-grava) e formulários sem campos desaparecem.
+   Num formulário com campos, fica no lugar uma nota a explicar porquê. */
+html[data-visita] [data-grava],
+html[data-visita] main form:not([method='get']):not(:has(input:not([type='hidden']), select, textarea)) {
+  display: none !important;
+}
+html[data-visita] main form:not([method='get']) > * {
+  display: none !important;
+}
+html[data-visita] main form:not([method='get'])::before {
+  content: 'Registo oculto. A sua conta é de visita: pode consultar a informação desta página, mas não pode registar, editar nem apagar.';
+  display: block;
+  padding: 0.9rem 1rem 0.9rem 2.6rem;
+  border-radius: 0.75rem;
+  border: 1px dashed #bfdbfe;
+  background: #eff6ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e40af' stroke-width='2'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") no-repeat 0.9rem 1rem / 1.1rem;
+  color: #1e3a8a;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}

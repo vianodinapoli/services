@@ -84,6 +84,8 @@ export interface StoreSaidaPayload {
   /** O mesmo que leitura, para um servidor ainda sem médias. */
   km?: number;
   notes?: string;
+  /** Quem é avisado no telemóvel. */
+  avisar?: number[];
 }
 
 export interface StoreEntradaPayload {

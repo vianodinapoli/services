@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import ActualizarAcessos from '@/components/ActualizarAcessos';
+import AvisoVisita from '@/components/AvisoVisita';
 import Sidebar from '@/components/LaravelSidebar';
 import { lerPermissoes } from '@/lib/permissoes';
 
@@ -23,7 +24,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="flex min-h-screen flex-col md:flex-row">
       <ActualizarAcessos />
       <Sidebar user={user} permissoes={lerPermissoes(raw)} />
-      <main className="min-w-0 flex-1">{children}</main>
+      <main className="min-w-0 flex-1">
+        <AvisoVisita visita={user.role === 'visita'} />
+        {children}
+      </main>
     </div>
   );
 }

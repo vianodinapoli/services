@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { fetchFuel, postEntrada, postSaida } from '@/lib/fuelApi';
+import { fetchFuel, pessoasAvisarAbastecimento, postEntrada, postSaida } from '@/lib/fuelApi';
+import AvisarTambem from '@/components/AvisarTambem';
 import ModalPedidos from '@/components/ModalPedidos';
 import Notificacoes from '@/components/Notificacoes';
 import { pedidosPendentes } from '@/lib/pedidosApi';
@@ -68,6 +69,7 @@ export default function CombustivelPage() {
   const [destino, setDestino] = useState<string>('');
   const [destinos, setDestinos] = useState<string[]>([]);
   const [notas, setNotas] = useState<string>('');
+  const [avisar, setAvisar] = useState<number[]>([]);
 
   // Modal / formulário de entrada (atesto)
   const [modalAtesto, setModalAtesto] = useState<boolean>(false);
@@ -253,6 +255,7 @@ export default function CombustivelPage() {
           km: leituraTipo === 'km' ? Math.round(valor!) : undefined,
           destino: destino.trim() || undefined,
           notes: notas.trim() || undefined,
+          avisar: avisar.length ? avisar : undefined,
         },
         token || undefined
       );
@@ -268,6 +271,7 @@ export default function CombustivelPage() {
       setLeitura('');
       setSemLeitura('');
       setNotas('');
+      setAvisar([]);
       await carregar(filtros, token || undefined);
     } catch (e: unknown) {
       setErro(e instanceof Error ? e.message : 'Erro ao registar abastecimento.');
@@ -351,6 +355,7 @@ export default function CombustivelPage() {
           </button>
           <button
             type="button"
+            data-grava
             onClick={() => setModalAtesto(true)}
             disabled={tanques.length === 0}
             className="h-11 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-xs active:scale-[0.98] hover:bg-emerald-700 disabled:opacity-50"
@@ -628,6 +633,15 @@ export default function CombustivelPage() {
                 value={notas}
                 onChange={(e) => setNotas(e.target.value)}
                 className={inputCls}
+              />
+            </div>
+            <div className="col-span-2">
+              <AvisarTambem
+                valor={avisar}
+                onChange={setAvisar}
+                carregar={pessoasAvisarAbastecimento}
+                titulo="Notificar no telemóvel"
+                nota="Escolha quem recebe o aviso deste abastecimento."
               />
             </div>
           </div>

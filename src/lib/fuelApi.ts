@@ -64,6 +64,12 @@ export async function postSaida(payload: StoreSaidaPayload, token?: string): Pro
   return parseResponse<FuelMutateResponse>(res);
 }
 
+/** Quem se pode escolher para avisar de um abastecimento. */
+export async function pessoasAvisarAbastecimento(): Promise<{ pessoas: { id: number; name: string }[] }> {
+  const res = await fetch(`${BASE}/pessoas`, { headers: buildHeaders(), credentials: 'include', cache: 'no-store' });
+  return parseResponse(res);
+}
+
 export async function postEntrada(payload: StoreEntradaPayload, token?: string): Promise<FuelMutateResponse> {
   const res = await fetch(`${BASE}/entradas`, {
     method: 'POST',

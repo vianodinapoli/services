@@ -80,9 +80,9 @@ function Cartao({ p, tanques, empresas, equipamentos, onTratado }: {
       )}
 
       <div className="mt-3 flex gap-2">
-        <button type="button" onClick={() => { setErro(null); setAberto(aberto === 'atender' ? '' : 'atender'); }}
+        <button data-grava type="button" onClick={() => { setErro(null); setAberto(aberto === 'atender' ? '' : 'atender'); }}
           className="h-11 flex-1 rounded-xl bg-emerald-600 text-sm font-bold text-white active:scale-[0.98]">Atender</button>
-        <button type="button" onClick={() => { setErro(null); setAberto(aberto === 'recusar' ? '' : 'recusar'); }}
+        <button data-grava type="button" onClick={() => { setErro(null); setAberto(aberto === 'recusar' ? '' : 'recusar'); }}
           className="h-11 rounded-xl border border-red-200 px-4 text-sm font-semibold text-red-700">Recusar</button>
       </div>
 

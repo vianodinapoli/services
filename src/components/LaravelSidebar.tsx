@@ -42,6 +42,8 @@ const GRUPOS = [
 const foco =
   'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-100';
 
+const NOMES_CARGOS: Record<string, string> = { 'super-admin': 'Super Admin', gestor: 'Gestor', visita: 'Visita · só ver', utilizador: 'Utilizador' };
+
 /** Só na primeira vez que a app carrega (abrir a app ou recarregar a página). */
 let menuJaAbriu = false;
 
@@ -226,7 +228,7 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
             </div>
             <div className={`min-w-0 flex-1 ${recolhida ? 'md:hidden' : ''}`}>
               <div className="truncate text-sm font-semibold text-slate-900">{user.name}</div>
-              <div className="text-xs text-slate-500">{user.role || 'Membro'}</div>
+              <div className="text-xs text-slate-500">{NOMES_CARGOS[user.role] ?? (user.role || 'Membro')}</div>
             </div>
           </div>
           <button

@@ -222,6 +222,7 @@ export default async function OperacaoPage({
 
       {/* Botão suspenso: abre o formulário em modal */}
       <Link
+        data-grava
         href={`${base}/novo`}
         scroll={false}
         aria-label="Registar novo camião"

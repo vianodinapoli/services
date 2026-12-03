@@ -34,7 +34,7 @@ export default function MeusPedidosInternos() {
   return (
     <>
       <PageHeader title="Pedidos internos" subtitle="O que pediu à central e as respostas">
-        <Link href="/pedidos-internos/novo" className="flex h-11 items-center rounded-lg bg-accent px-4 text-sm font-bold text-white">Novo pedido</Link>
+        <Link data-grava href="/pedidos-internos/novo" className="flex h-11 items-center rounded-lg bg-accent px-4 text-sm font-bold text-white">Novo pedido</Link>
       </PageHeader>
 
       <div className="mx-auto max-w-4xl space-y-3 p-4 pb-28 md:p-6">
