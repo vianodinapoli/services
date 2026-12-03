@@ -10,7 +10,7 @@ export default async function OperacoesPage() {
 
   return (
     <>
-      <PageHeader title="Operações de Descarga" subtitle="Operações em curso: escolha o navio para registar camiões" />
+      <PageHeader title="Operações de Descarga" subtitle="Operações em curso e planeadas: escolha o navio para registar camiões" />
 
       <div className="px-6 pt-4 empty:hidden">
         <Notificacoes para="quando um camião sair do porto, se atrasar ou terminar a descarga" />

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { laravel } from '@/lib/laravel';
 import { souGestor } from '@/lib/gestor';
 import PageHeader from '@/components/PageHeader';
+import AvisoPlaneada from '@/components/AvisoPlaneada';
 import FlashToast from '@/components/FlashToast';
 import AtualizarAuto from '@/components/AtualizarAuto';
 import LinhaCamiao from '@/components/LinhaCamiao';
@@ -173,6 +174,15 @@ export default async function OperacaoPage({
       : Promise.resolve(null),
     souGestor(),
   ]);
+
+  if (op.status === 'planned') {
+    return (
+      <>
+        <PageHeader title={op.navio} subtitle={op.empresa} back="/operacoes" />
+        <div className="p-4 md:p-6"><AvisoPlaneada data={op.data_chegada} /></div>
+      </>
+    );
+  }
 
   const base = `/operacoes/${id}`;
   const href = (over: SP) => {

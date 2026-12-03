@@ -4,12 +4,14 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Icon } from './icons';
 import { fmt, type Operation } from '@/lib/laravel-types';
+import AvisoPlaneada from './AvisoPlaneada';
 
 const AMARELO = 80;
 const VERMELHO = 120;
 
 export default function OpCard({ op }: { op: Operation }) {
   const [now, setNow] = useState<number | null>(null);
+  const [aviso, setAviso] = useState(false);
 
   useEffect(() => {
     setNow(Date.now());
@@ -30,8 +32,17 @@ export default function OpCard({ op }: { op: Operation }) {
     : nivel === 'warn' ? 'border-2 border-amber-500 bg-amber-50'
     : 'border border-[#e9ecef] bg-white';
 
+  const planeada = op.status === 'planned';
+
   let chip: React.ReactNode;
-  if (op.pendentes_count > 0) {
+  if (planeada) {
+    chip = (
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+        <Icon name="clock" className="h-3.5 w-3.5" />
+        Planeada
+      </span>
+    );
+  } else if (op.pendentes_count > 0) {
     const cor =
       nivel === 'danger' ? 'bg-red-100 text-red-700 animate-pulse'
       : nivel === 'warn' ? 'bg-amber-100 text-amber-700'
@@ -58,8 +69,8 @@ export default function OpCard({ op }: { op: Operation }) {
     );
   }
 
-  return (
-    <Link href={`/operacoes/${op.id}`} className={`block h-full rounded-xl p-5 transition hover:-translate-y-px hover:shadow-lg active:bg-gray-50 ${borda}`}>
+  const conteudo = (
+    <>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="text-base font-extrabold leading-tight text-slate-800">{op.navio}</div>
@@ -97,6 +108,24 @@ export default function OpCard({ op }: { op: Operation }) {
           {pct}% · {op.camioes_count} camiões
         </span>
       </div>
+    </>
+  );
+
+  // Planeada: só se vê; ao tocar explica que ainda não há descarga para registar
+  if (planeada) {
+    return (
+      <div className={`h-full rounded-xl border border-dashed border-slate-300 bg-white p-5 ${aviso ? '' : 'opacity-80'}`}>
+        <button type="button" onClick={() => setAviso((v) => !v)} className="block w-full text-left">
+          {conteudo}
+        </button>
+        {aviso && <div className="mt-3"><AvisoPlaneada /></div>}
+      </div>
+    );
+  }
+
+  return (
+    <Link href={`/operacoes/${op.id}`} className={`block h-full rounded-xl p-5 transition hover:-translate-y-px hover:shadow-lg active:bg-gray-50 ${borda}`}>
+      {conteudo}
     </Link>
   );
 }
