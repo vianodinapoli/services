@@ -13,9 +13,12 @@ const MARCA = {
 /** Textos sobre a foto. Cada item do nome é uma linha. Para mudar, altere só aqui. */
 const NOME_SISTEMA = ['Sistema de', 'Gestão de', 'Descargas', 'e Terminais'];
 const FUNCOES = [
-  'Camiões em tempo real',
-  
-  'Controlo do plano da operação',
+  { titulo: 'Descargas de navio', detalhe: 'Acompanhamento de cada camião em tempo real, do porto à balança, com alertas de atraso.' },
+  { titulo: 'Plano da operação', detalhe: 'Controlo das quantidades planeadas e descarregadas por produto e transportadora.' },
+  { titulo: 'Combustível', detalhe: 'Registo dos abastecimentos com leitura de quilómetros ou horas e cálculo das médias de consumo.' },
+  { titulo: 'Pedidos de combustível', detalhe: 'Circuito completo de pedido, aprovação e entrega, com acesso por responsável.' },
+  { titulo: 'Pedidos internos', detalhe: 'Gestão das requisições de material, com o estado de cada artigo até à compra.' },
+  { titulo: 'Notificações', detalhe: 'Alertas imediatos no tablet e no telemóvel sempre que há uma alteração.' },
 ];
 
 /** Crédito no fundo do painel. */
@@ -110,7 +113,7 @@ export default function LoginPage() {
       <div className="absolute inset-y-0 left-0 right-[30rem] z-10 hidden flex-col items-start justify-end p-10 text-left text-white landscape:flex xl:p-14">
         <h2
           className="font-display font-extrabold leading-[0.95] tracking-tight"
-          style={{ fontSize: 'clamp(2rem, 4vw, 4.5rem)' }}
+          style={{ fontSize: 'clamp(1.8rem, 3.4vw, 4rem)' }}
         >
           {NOME_SISTEMA.map((linha) => (
             <span key={linha} className="block">
@@ -119,11 +122,14 @@ export default function LoginPage() {
           ))}
         </h2>
         <div className="mt-6 h-1.5 w-20 rounded-full bg-[var(--marca)]" />
-        <ul className="mt-6 space-y-3 text-lg font-medium xl:text-xl">
-          {FUNCOES.map((t) => (
-            <li key={t} className="flex items-center gap-3">
-              <IconeVisto />
-              {t}
+        <ul className="mt-6 grid max-w-4xl grid-cols-1 gap-x-8 gap-y-3 xl:grid-cols-2">
+          {FUNCOES.map((f) => (
+            <li key={f.titulo} className="flex items-start gap-3">
+              <span className="mt-0.5"><IconeVisto /></span>
+              <span>
+                <span className="block text-base font-semibold xl:text-lg">{f.titulo}</span>
+                <span className="block text-sm leading-snug text-white/70 xl:text-[0.95rem]">{f.detalhe}</span>
+              </span>
             </li>
           ))}
         </ul>
