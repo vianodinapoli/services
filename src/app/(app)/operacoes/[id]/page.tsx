@@ -235,17 +235,17 @@ export default async function OperacaoPage({
 
       <div className="mx-auto w-full max-w-[1600px] space-y-10 px-4 pb-32 pt-6 md:space-y-12 md:px-8 md:pt-10 xl:px-10">
         {/* Resumo */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className={`${cartao} col-span-2 p-4 md:p-5`}>
-            <div className="text-sm font-medium text-slate-600 md:text-base">Recebido</div>
-            <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className={`${numero} text-3xl text-slate-900 md:text-4xl`}>{fmt(op.recebido_ton, 1)} t</span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-sm font-semibold tabular-nums text-slate-700">
+        <div className="grid grid-cols-2 gap-2 md:gap-3 lg:grid-cols-4">
+          <div className={`${cartao} col-span-2 px-3 py-2.5 md:p-4`}>
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Recebido</div>
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-700">
                 {pct}%
               </span>
             </div>
+            <div className={`${numero} mt-0.5 text-xl text-slate-900 md:text-2xl`}>{fmt(op.recebido_ton, 1)} t</div>
             <div
-              className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"
+              className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"
               role="progressbar"
               aria-valuenow={pct}
               aria-valuemin={0}
@@ -254,63 +254,56 @@ export default async function OperacaoPage({
             >
               <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
             </div>
-            <div className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm tabular-nums text-slate-600">
-              <span>de {fmt(op.esperado_ton, 1)} t esperadas</span>
+            <div className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-xs tabular-nums text-slate-500">
+              <span>de {fmt(op.esperado_ton, 1)} t</span>
               <span>faltam {fmt(faltam, 1)} t</span>
             </div>
           </div>
 
-          <div className={`${cartao} flex flex-col justify-between p-4 md:p-5`}>
-            <div className="text-sm font-medium text-slate-600 md:text-base">Por confirmar</div>
-            <div className={`${numero} mt-1 text-3xl md:text-4xl ${pendentes ? 'text-amber-600' : 'text-slate-900'}`}>
-              {op.pendentes_count}
-            </div>
-            <div className="mt-2 flex items-center gap-2 text-sm text-slate-600">
+          <div className={`${cartao} px-3 py-2.5 md:p-4`}>
+            <div className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-slate-500">
               <span
-                className={`h-2 w-2 shrink-0 rounded-full ${pendentes ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${pendentes ? 'bg-amber-500' : 'bg-emerald-500'}`}
                 aria-hidden="true"
               />
-              {pendentes ? 'A aguardar confirmação' : 'Tudo confirmado'}
+              Por confirmar
             </div>
+            <div className={`${numero} mt-0.5 text-xl md:text-2xl ${pendentes ? 'text-amber-600' : 'text-slate-900'}`}>
+              {op.pendentes_count}
+            </div>
+            <div className="text-xs text-slate-500">{pendentes ? 'a aguardar' : 'tudo confirmado'}</div>
           </div>
 
-          <div className={`${cartao} flex flex-col justify-between p-4 md:p-5`}>
-            <div className="text-sm font-medium text-slate-600 md:text-base">Confirmados</div>
-            <div className={`${numero} mt-1 text-3xl text-slate-900 md:text-4xl`}>{contagens.confirmed}</div>
-            <div className="mt-2 text-sm text-slate-600">
+          <div className={`${cartao} px-3 py-2.5 md:p-4`}>
+            <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Confirmados</div>
+            <div className={`${numero} mt-0.5 text-xl text-slate-900 md:text-2xl`}>{contagens.confirmed}</div>
+            <div className="text-xs text-slate-500">
               de {contagens.todos} {contagens.todos === 1 ? 'camião' : 'camiões'}
             </div>
           </div>
         </div>
 
         {/* Plano por produto */}
-        <section className="space-y-4">
+        <section className="space-y-3">
           <Titulo>Plano por produto</Titulo>
-          <div
-            className={`-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:snap-none md:grid-cols-2 md:overflow-visible md:px-0 xl:grid-cols-3 2xl:grid-cols-4 ${semBarra}`}
-          >
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:gap-3 xl:grid-cols-3 2xl:grid-cols-4">
             {op.items.map((it) => {
               const p = it.plano > 0 ? Math.min(100, Math.round((it.registado / it.plano) * 1000) / 10) : 0;
               const barra = it.registado > 0 ? Math.max(p, 1.5) : 0; // sempre visível quando há registo
               return (
-                <div
-                  key={it.id}
-                  className={`${cartao} min-w-[240px] shrink-0 snap-start p-4 md:min-w-0 md:p-5`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="text-base font-semibold leading-snug text-slate-900">{it.nome}</span>
-                    <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-sm font-semibold tabular-nums text-slate-700">
-                      {p}%
-                    </span>
+                <div key={it.id} className={`${cartao} px-3 py-2.5 md:p-4`}>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="truncate text-sm font-semibold text-slate-900">{it.nome}</span>
+                    <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-500">{p}%</span>
                   </div>
-                  <div className="mt-3 flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
-                    <span className="text-2xl font-bold tracking-tight text-slate-900">{fmt(it.registado)}</span>
-                    <span className="text-base text-slate-500">
+                  <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1 tabular-nums">
+                    <span className="text-lg font-bold tracking-tight text-slate-900">{fmt(it.registado)}</span>
+                    <span className="text-xs text-slate-500">
                       / {fmt(it.plano)} {it.unidade_label}
                     </span>
                   </div>
                   <div
-                    className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"
+                    className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100"
                     role="progressbar"
                     aria-valuenow={p}
                     aria-valuemin={0}
@@ -319,7 +312,7 @@ export default async function OperacaoPage({
                   >
                     <div className="h-full rounded-full bg-accent" style={{ width: `${barra}%` }} />
                   </div>
-                  <p className="mt-2 text-sm tabular-nums text-slate-600">
+                  <p className="mt-1 text-xs tabular-nums text-slate-500">
                     Saldo: {fmt(it.saldo)} {it.unidade_label}
                   </p>
                 </div>
