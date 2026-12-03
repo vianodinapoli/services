@@ -26,29 +26,29 @@ const focoVisivel =
   'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-100 focus-visible:border-accent';
 
 const campo =
-  'h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-base text-slate-900 shadow-sm placeholder:text-slate-400 ' +
-  `transition-colors hover:border-slate-300 focus:border-accent focus:outline-none focus:ring-4 focus:ring-red-100 md:h-14`;
+  'h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-base text-slate-900 shadow-sm placeholder:text-slate-400 ' +
+  `transition-colors hover:border-slate-300 focus:border-accent focus:outline-none focus:ring-4 focus:ring-red-100 md:h-11 md:text-sm`;
 
-const rotuloCampo = 'mb-1.5 block text-sm font-medium text-slate-600';
+const rotuloCampo = 'mb-1 block text-xs font-medium text-slate-500';
 
 const cartao = 'rounded-2xl border border-slate-200 bg-white shadow-sm';
 
 const botaoEscuro =
-  `h-12 shrink-0 rounded-xl bg-accent px-6 text-base font-semibold text-white transition hover:opacity-90 active:scale-[0.98] md:h-14 md:px-8 ${focoVisivel}`;
+  `h-10 shrink-0 rounded-lg bg-accent px-4 text-sm font-semibold text-white transition hover:opacity-90 active:scale-[0.98] md:h-11 md:px-6 ${focoVisivel}`;
 
 const botaoPagina =
-  `flex h-12 items-center rounded-xl border border-slate-200 bg-white px-5 text-base font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] md:h-14 md:px-7 ${focoVisivel}`;
+  `flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] md:h-11 md:px-5 ${focoVisivel}`;
 
 const botaoPaginaOff =
-  'flex h-12 items-center rounded-xl border border-slate-200 bg-slate-100 px-5 text-base text-slate-300 md:h-14 md:px-7';
+  'flex h-10 items-center rounded-lg border border-slate-200 bg-slate-100 px-4 text-sm text-slate-300 md:h-11 md:px-5';
 
 const semBarra = '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
 
 function Titulo({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <div className="flex items-end justify-between gap-4">
-      <h2 className="font-display flex items-center gap-3 text-xl font-bold tracking-tight text-slate-900 md:text-2xl">
-        <span className="h-6 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+      <h2 className="font-display flex items-center gap-2 text-base font-bold tracking-tight text-slate-900 md:text-xl">
+        <span className="h-4 w-1 rounded-full bg-accent md:h-5" aria-hidden="true" />
         {children}
       </h2>
       {aside}
@@ -65,7 +65,7 @@ function IconeLupa() {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
       aria-hidden="true"
     >
       <circle cx="11" cy="11" r="7" />
@@ -233,19 +233,19 @@ export default async function OperacaoPage({
         <span className="hidden sm:inline">Registar novo camião</span>
       </Link>
 
-      <div className="mx-auto w-full max-w-[1600px] space-y-10 px-4 pb-32 pt-6 md:space-y-12 md:px-8 md:pt-10 xl:px-10">
+      <div className="mx-auto w-full max-w-[1600px] space-y-6 px-3 pb-28 pt-4 md:space-y-8 md:px-8 md:pt-6 xl:px-10">
         {/* Resumo */}
-        <div className="grid grid-cols-2 gap-2 md:gap-3 lg:grid-cols-4">
-          <div className={`${cartao} col-span-2 px-3 py-2.5 md:p-4`}>
+        <div className="grid grid-cols-3 gap-2 md:gap-3">
+          <div className={`${cartao} px-2.5 py-2 md:p-4`}>
             <div className="flex items-baseline justify-between gap-2">
-              <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Recebido</div>
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-700">
+              <div className="text-[10px] font-medium uppercase text-slate-500 md:text-xs md:tracking-wide">Recebido</div>
+              <span className="text-[10px] font-semibold tabular-nums text-slate-500 md:text-xs">
                 {pct}%
               </span>
             </div>
-            <div className={`${numero} mt-0.5 text-xl text-slate-900 md:text-2xl`}>{fmt(op.recebido_ton, 1)} t</div>
+            <div className={`${numero} text-lg text-slate-900 md:text-2xl`}>{fmt(op.recebido_ton, 1)} t</div>
             <div
-              className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"
+              className="mt-1 h-1 overflow-hidden rounded-full bg-slate-100 md:h-1.5"
               role="progressbar"
               aria-valuenow={pct}
               aria-valuemin={0}
@@ -254,56 +254,55 @@ export default async function OperacaoPage({
             >
               <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
             </div>
-            <div className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-xs tabular-nums text-slate-500">
-              <span>de {fmt(op.esperado_ton, 1)} t</span>
-              <span>faltam {fmt(faltam, 1)} t</span>
+            <div className="mt-1 truncate text-[10px] tabular-nums text-slate-500 md:text-xs">
+              <span className="hidden md:inline">de {fmt(op.esperado_ton, 1)} t · </span>faltam {fmt(faltam, 1)} t
             </div>
           </div>
 
-          <div className={`${cartao} px-3 py-2.5 md:p-4`}>
-            <div className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-slate-500">
+          <div className={`${cartao} px-2.5 py-2 md:p-4`}>
+            <div className="flex items-center gap-1 truncate text-[10px] font-medium uppercase text-slate-500 md:text-xs md:tracking-wide">
               <span
                 className={`h-1.5 w-1.5 shrink-0 rounded-full ${pendentes ? 'bg-amber-500' : 'bg-emerald-500'}`}
                 aria-hidden="true"
               />
               Por confirmar
             </div>
-            <div className={`${numero} mt-0.5 text-xl md:text-2xl ${pendentes ? 'text-amber-600' : 'text-slate-900'}`}>
+            <div className={`${numero} text-lg md:text-2xl ${pendentes ? 'text-amber-600' : 'text-slate-900'}`}>
               {op.pendentes_count}
             </div>
-            <div className="text-xs text-slate-500">{pendentes ? 'a aguardar' : 'tudo confirmado'}</div>
+            <div className="truncate text-[10px] text-slate-500 md:text-xs">{pendentes ? 'a aguardar' : 'tudo ok'}</div>
           </div>
 
-          <div className={`${cartao} px-3 py-2.5 md:p-4`}>
-            <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Confirmados</div>
-            <div className={`${numero} mt-0.5 text-xl text-slate-900 md:text-2xl`}>{contagens.confirmed}</div>
-            <div className="text-xs text-slate-500">
+          <div className={`${cartao} px-2.5 py-2 md:p-4`}>
+            <div className="truncate text-[10px] font-medium uppercase text-slate-500 md:text-xs md:tracking-wide">Confirmados</div>
+            <div className={`${numero} text-lg text-slate-900 md:text-2xl`}>{contagens.confirmed}</div>
+            <div className="truncate text-[10px] text-slate-500 md:text-xs">
               de {contagens.todos} {contagens.todos === 1 ? 'camião' : 'camiões'}
             </div>
           </div>
         </div>
 
         {/* Plano por produto */}
-        <section className="space-y-3">
+        <section className="space-y-2">
           <Titulo>Plano por produto</Titulo>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:gap-3 xl:grid-cols-3 2xl:grid-cols-4">
             {op.items.map((it) => {
               const p = it.plano > 0 ? Math.min(100, Math.round((it.registado / it.plano) * 1000) / 10) : 0;
               const barra = it.registado > 0 ? Math.max(p, 1.5) : 0; // sempre visível quando há registo
               return (
-                <div key={it.id} className={`${cartao} px-3 py-2.5 md:p-4`}>
+                <div key={it.id} className={`${cartao} px-3 py-2 md:p-4`}>
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="truncate text-sm font-semibold text-slate-900">{it.nome}</span>
                     <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-500">{p}%</span>
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1 tabular-nums">
-                    <span className="text-lg font-bold tracking-tight text-slate-900">{fmt(it.registado)}</span>
+                    <span className="text-base font-bold tracking-tight text-slate-900 md:text-lg">{fmt(it.registado)}</span>
                     <span className="text-xs text-slate-500">
                       / {fmt(it.plano)} {it.unidade_label}
                     </span>
                   </div>
                   <div
-                    className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100"
+                    className="mt-1 h-1 overflow-hidden rounded-full bg-slate-100 md:h-1.5"
                     role="progressbar"
                     aria-valuenow={p}
                     aria-valuemin={0}
@@ -312,7 +311,7 @@ export default async function OperacaoPage({
                   >
                     <div className="h-full rounded-full bg-accent" style={{ width: `${barra}%` }} />
                   </div>
-                  <p className="mt-1 text-xs tabular-nums text-slate-500">
+                  <p className="mt-0.5 text-[11px] tabular-nums text-slate-500 md:text-xs">
                     Saldo: {fmt(it.saldo)} {it.unidade_label}
                   </p>
                 </div>
@@ -324,11 +323,11 @@ export default async function OperacaoPage({
         {/* Relatório de confirmados */}
         <section className="space-y-4">
           <Titulo>Relatório de confirmados</Titulo>
-          <div className={`${cartao} p-5 md:p-8`}>
+          <div className={`${cartao} p-3 md:p-5`}>
             <form
               method="get"
               action={base}
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-[1fr_1fr_auto] lg:items-end"
+              className="grid grid-cols-2 gap-2 md:gap-4 lg:grid-cols-[1fr_1fr_auto] lg:items-end"
             >
               {CHAVES.map((k) => sp[k] && <input key={k} type="hidden" name={k} value={sp[k]} />)}
               <label className="block">
@@ -339,13 +338,13 @@ export default async function OperacaoPage({
                 <span className={rotuloCampo}>Até</span>
                 <input type="datetime-local" name="rf" defaultValue={sp.rf} required className={campo} />
               </label>
-              <button className={`${botaoEscuro} sm:col-span-2 lg:col-span-1`}>Ver relatório</button>
+              <button className={`${botaoEscuro} col-span-2 lg:col-span-1`}>Ver relatório</button>
             </form>
 
             {erroRelatorio && (
               <p
                 role="alert"
-                className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-base text-red-700"
+                className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
               >
                 {erroRelatorio}
               </p>
@@ -385,7 +384,7 @@ export default async function OperacaoPage({
                   key={a.valor || 'todos'}
                   href={href({ st: a.valor || undefined, pagina: undefined })}
                   aria-current={ativa ? 'page' : undefined}
-                  className={`flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-base font-medium transition active:scale-[0.97] md:h-12 md:px-5 ${focoVisivel} ${
+                  className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition active:scale-[0.97] md:h-10 md:px-4 md:text-sm ${focoVisivel} ${
                     ativa
                       ? 'border-accent bg-accent text-white shadow-sm'
                       : 'border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50'
@@ -404,11 +403,11 @@ export default async function OperacaoPage({
             })}
           </nav>
 
-          <form method="get" action={base} className="space-y-4">
+          <form method="get" action={base} className="space-y-2">
             {sp.st && <input type="hidden" name="st" value={sp.st} />}
             {sp.rd && <input type="hidden" name="rd" value={sp.rd} />}
             {sp.rf && <input type="hidden" name="rf" value={sp.rf} />}
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex gap-2">
               <div className="relative flex-1">
                 <IconeLupa />
                 <input
@@ -417,14 +416,14 @@ export default async function OperacaoPage({
                   defaultValue={sp.q}
                   placeholder="Pesquisar matrícula, motorista ou guia"
                   aria-label="Pesquisar camiões"
-                  className={`${campo} pl-12`}
+                  className={`${campo} pl-9`}
                 />
               </div>
               <button className={botaoEscuro}>Pesquisar</button>
             </div>
 
-            <details className={`group ${cartao} px-4 py-2 md:px-5`} open={filtrosAvancados}>
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-base font-medium text-slate-700 [&::-webkit-details-marker]:hidden">
+            <details className={`group ${cartao} px-3 py-1 md:px-5 md:py-2`} open={filtrosAvancados}>
+              <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between text-sm font-medium text-slate-700 [&::-webkit-details-marker]:hidden">
                 <span>
                   Mais filtros
                   <span className="ml-2 hidden text-sm font-normal text-slate-500 group-open:hidden sm:inline">
@@ -438,13 +437,13 @@ export default async function OperacaoPage({
                   strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="h-5 w-5 text-slate-400 transition-transform group-open:rotate-180"
+                  className="h-4 w-4 text-slate-400 transition-transform group-open:rotate-180"
                   aria-hidden="true"
                 >
                   <path d="m6 9 6 6 6-6" />
                 </svg>
               </summary>
-              <div className="grid grid-cols-1 gap-4 border-t border-slate-100 pb-3 pt-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pb-2 pt-2 md:gap-4 md:pt-3 lg:grid-cols-4">
                 <label className="block">
                   <span className={rotuloCampo}>Transportadora</span>
                   <select name="tr" defaultValue={sp.tr ?? ''} className={campo}>
@@ -478,7 +477,7 @@ export default async function OperacaoPage({
             {filtrado && (
               <Link
                 href={base}
-                className={`inline-flex h-11 items-center rounded-full border border-slate-200 bg-white px-5 text-base font-medium text-accent shadow-sm transition hover:bg-slate-50 active:scale-[0.98] ${focoVisivel}`}
+                className={`inline-flex h-8 items-center rounded-full border border-slate-200 bg-white px-3 text-xs font-medium text-accent shadow-sm transition hover:bg-slate-50 active:scale-[0.98] md:h-9 md:text-sm ${focoVisivel}`}
               >
                 Limpar filtros
               </Link>
@@ -487,7 +486,7 @@ export default async function OperacaoPage({
 
           {/* Contagem e legenda dos ícones */}
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <p className="text-base tabular-nums text-slate-600" aria-live="polite">
+            <p className="text-sm tabular-nums text-slate-600" aria-live="polite">
               {meta.total === 0
                 ? filtrado
                   ? 'Nenhum camião corresponde aos filtros.'
@@ -534,7 +533,7 @@ export default async function OperacaoPage({
               )}
 
               {/* Telemóvel: só "x / y". A partir de sm: números. */}
-              <span className="px-2 text-base font-medium tabular-nums text-slate-600 sm:hidden">
+              <span className="px-2 text-sm font-medium tabular-nums text-slate-600 sm:hidden">
                 {meta.pagina} / {meta.ultima}
               </span>
 
@@ -549,7 +548,7 @@ export default async function OperacaoPage({
                       key={n}
                       href={href({ pagina: n === 1 ? undefined : String(n) })}
                       aria-current={n === meta.pagina ? 'page' : undefined}
-                      className={`flex h-12 min-w-12 items-center justify-center rounded-xl border px-3 text-base font-medium tabular-nums transition active:scale-[0.97] md:h-14 md:min-w-14 ${focoVisivel} ${
+                      className={`flex h-10 min-w-10 items-center justify-center rounded-lg border px-2.5 text-sm font-medium tabular-nums transition active:scale-[0.97] md:h-11 md:min-w-11 ${focoVisivel} ${
                         n === meta.pagina
                           ? 'border-accent bg-accent text-white shadow-sm'
                           : 'border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50'
