@@ -104,10 +104,12 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
       }
 
       // offline: ficou guardado no tablet
-      const n = (await listar()).filter((i) => i.estado === 'pendente').length;
+      const n = await listar().then((l) => l.filter((i) => i.estado === 'pendente').length).catch(() => 1);
       setAviso(`Guardado no tablet (${n} por enviar). Será enviado quando o servidor voltar. Pode registar o próximo camião.`);
       limparFormulario();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      setErrors({ geral: ['Não foi possível registar. Verifique a ligação e tente de novo.'] });
     } finally {
       setBusy(false);
     }

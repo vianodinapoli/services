@@ -31,30 +31,57 @@ interface RespostaEnvio {
 }
 
 /* ── IndexedDB ── */
+// Nalguns tablets (sobretudo Safari/app instalada) o IndexedDB fica pendurado: o open ou a
+// transacção nunca respondem. Por isso cada operação tem prazo e, se falhar, a ligação é
+// refeita da próxima vez — e o registo é enviado na mesma, sem esperar pela fila.
+const PRAZO_IDB = 4000;
+
+function comPrazo<T>(p: Promise<T>, ms: number, o_que: string): Promise<T> {
+  return new Promise((res, rej) => {
+    const t = setTimeout(() => rej(new Error(`IndexedDB sem resposta (${o_que})`)), ms);
+    p.then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); });
+  });
+}
+
 let dbp: Promise<IDBDatabase> | null = null;
 function db(): Promise<IDBDatabase> {
   if (!dbp) {
-    dbp = new Promise((res, rej) => {
+    const p = new Promise<IDBDatabase>((res, rej) => {
       const rq = indexedDB.open(DB_NAME, 1);
       rq.onupgradeneeded = () => {
         if (!rq.result.objectStoreNames.contains(STORE)) rq.result.createObjectStore(STORE, { keyPath: 'uuid' });
       };
-      rq.onsuccess = () => res(rq.result);
+      rq.onsuccess = () => {
+        const d = rq.result;
+        // O navegador pode fechar a ligação (app em segundo plano): abrir outra na próxima vez
+        d.onclose = () => { dbp = null; };
+        d.onversionchange = () => { d.close(); dbp = null; };
+        res(d);
+      };
       rq.onerror = () => rej(rq.error);
+      rq.onblocked = () => rej(new Error('IndexedDB bloqueado'));
     });
+    dbp = comPrazo(p, PRAZO_IDB, 'abrir');
+    dbp.catch(() => { dbp = null; });
   }
   return dbp;
 }
 
 async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const d = await db();
-  return new Promise((res, rej) => {
+  const p = new Promise<T>((res, rej) => {
     const t = d.transaction(STORE, mode);
     const rq = fn(t.objectStore(STORE));
     t.oncomplete = () => res(rq.result);
     t.onerror = () => rej(t.error);
     t.onabort = () => rej(t.error);
   });
+  try {
+    return await comPrazo(p, PRAZO_IDB, mode);
+  } catch (e) {
+    dbp = null; // ligação estragada: a próxima operação abre uma nova
+    throw e;
+  }
 }
 
 function avisar() {
@@ -159,11 +186,17 @@ async function guardarEEnviar(
   const item: ItemFila = {
     ...dados, uuid: novoUuid(), criadoEm: new Date().toISOString(), estado: 'pendente', tentativas: 0,
   };
-  await guardar(item);
+  // Se o tablet não conseguir guardar localmente, envia na mesma (só perde a cópia offline)
+  let guardado = true;
+  try { await guardar(item); } catch { guardado = false; }
   aEnviar.add(item.uuid);
   try {
     const r = await enviar(item);
-    if (r.r === 'ok' || r.r === 'rejeitado') await remover(item.uuid);
+    if (guardado && (r.r === 'ok' || r.r === 'rejeitado')) await remover(item.uuid).catch(() => {});
+    if (!guardado && r.r !== 'ok' && r.r !== 'rejeitado') {
+      // Nem servidor nem cópia local: o operador tem de saber que NÃO ficou registado
+      return { r: 'rejeitado', msg: 'Sem ligação ao servidor e o tablet não conseguiu guardar o registo. Tente de novo.', uuid: item.uuid };
+    }
     return { ...r, uuid: item.uuid };
   } finally {
     aEnviar.delete(item.uuid);
