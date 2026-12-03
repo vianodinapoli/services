@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icon } from './icons';
@@ -42,16 +42,31 @@ const GRUPOS = [
 const foco =
   'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-100';
 
+/** Só na primeira vez que a app carrega (abrir a app ou recarregar a página). */
+let menuJaAbriu = false;
+
 export default function Sidebar({ user, permissoes }: { user: { name: string; role: string }; permissoes: string[] | null }) {
   const pathname = usePathname();
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
   const [recolhida, setRecolhida] = useState(false);
 
+  // Ao abrir a app, o menu aparece aberto: no telemóvel abre por cima da página e no tablet
+  // fica expandido. Ao escolher uma página, volta ao normal (e a "recolhido", se foi essa a escolha).
+  const paginaInicial = useRef<string | null>(pathname);
   useEffect(() => {
+    if (pathname === paginaInicial.current) return; // ainda na página onde a app abriu
+    // "/" redirecciona logo para a página inicial de cada um: isso ainda é a abertura
+    if (paginaInicial.current === '/') { paginaInicial.current = pathname; return; }
+    paginaInicial.current = null;
+    setAberto(false);
     try { setRecolhida(localStorage.getItem('sb-collapsed') === '1'); } catch {}
+  }, [pathname]);
+  useEffect(() => {
+    if (menuJaAbriu) return;
+    menuJaAbriu = true;
+    if (window.matchMedia('(max-width: 767px)').matches) setAberto(true);
   }, []);
-  useEffect(() => { setAberto(false); }, [pathname]);
 
   // Pedidos por aprovar: só para quem os aprova
   const aprova = pode(permissoes, APROVAR);

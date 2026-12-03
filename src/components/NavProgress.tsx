@@ -11,6 +11,7 @@ function Inner() {
 
   // Navegação terminou: completa e esconde a barra
   useEffect(() => {
+    (window as unknown as { __destino?: string }).__destino = undefined; // já chegou
     const b = bar.current;
     if (!b) return;
     b.style.width = '100%';
@@ -30,6 +31,9 @@ function Inner() {
       const url = new URL(a.href, location.href);
       const mudou = url.pathname + url.search !== location.pathname + location.search;
       if (url.origin !== location.origin || !mudou) return;
+      // O nome do destino, para o ecrã de carregamento
+      (window as unknown as { __destino?: string }).__destino =
+        (a.getAttribute('title') || a.textContent || '').replace(/\s*\d+\s*$/, '').trim().slice(0, 40);
       const b = bar.current;
       if (!b) return;
       clearTimeout(timer.current);
