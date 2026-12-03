@@ -67,6 +67,11 @@ export default function BalancoConfirmados({
   const atrasados = r.atrasados ?? null;
   const divergencias = r.divergencias ?? null;
   const semAlertas = atrasados === 0 && divergencias === 0;
+  // Diferença entre a carga esperada e a confirmada na balança (negativa = excesso)
+  const falta =
+    r.esperada_ton != null && r.toneladas != null
+      ? Math.round((r.esperada_ton - r.toneladas) * 1000) / 1000
+      : null;
 
   return (
     <article
@@ -102,6 +107,14 @@ export default function BalancoConfirmados({
         <Bloco titulo="Carga">
           <Linha rotulo="Esperada" valor={ton(r.esperada_ton)} />
           <Linha rotulo="Confirmada" valor={ton(r.toneladas)} forte />
+          {falta != null && (
+            <Linha
+              rotulo={falta < 0 ? 'Excesso' : 'Em falta'}
+              valor={ton(Math.abs(falta))}
+              forte
+              tom={falta > 0 ? 'alerta' : 'ok'}
+            />
+          )}
           <Linha rotulo="Em trânsito" valor={ton(r.em_transito_ton)} />
         </Bloco>
 
