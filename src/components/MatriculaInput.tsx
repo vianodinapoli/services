@@ -49,13 +49,18 @@ export default function MatriculaInput({
         className={className}
       />
       {aberto && lista.length > 0 && (
-        <ul className="absolute left-0 z-20 mt-1 max-h-72 min-w-[20rem] overflow-auto rounded-lg border border-gray-300 bg-white shadow-lg">
+        // Rola com o dedo: só escolhe ao tocar (clique), nunca ao arrastar a lista
+        <ul
+          className="absolute left-0 z-20 mt-1 max-h-[min(22rem,50vh)] min-w-[20rem] touch-pan-y overflow-y-auto overscroll-contain rounded-lg border border-gray-300 bg-white shadow-lg"
+          style={{ WebkitOverflowScrolling: 'touch' }}
+        >
           {lista.map((s, i) => (
             <li key={`${s.matricula}-${s.nome_completo}-${i}`}>
               <button
                 type="button"
-                onPointerDown={(e) => {
-                  e.preventDefault();
+                // mousedown só chega num toque (não ao arrastar): impede o campo de perder o foco
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
                   onPick(s);
                   setAberto(false);
                 }}
