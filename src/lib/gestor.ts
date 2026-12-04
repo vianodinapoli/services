@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 /** "Super Admin", "super-admin", "super_admin"… ficam todos iguais: "superadmin". */
 const normalizar = (v: unknown) => String(v ?? '').toLowerCase().replace(/[\s_-]+/g, '').trim();
 
-const PODEM_EDITAR = ['gestor', 'superadmin'];
+const PODEM_EDITAR = ['gestor', 'superadmin', 'admin'];
 
 /** Roles da sessão, lidos do mesmo cookie "user" que a Sidebar usa. */
 export async function lerRoles(): Promise<string[]> {
@@ -24,7 +24,7 @@ export async function lerRoles(): Promise<string[]> {
   return [];
 }
 
-/** Pode editar quem tiver o role "gestor" ou "super admin". (O Laravel volta a validar.) */
+/** Pode editar quem tiver o role "gestor", "admin" (administrador) ou "super admin". (O Laravel volta a validar.) */
 export async function souGestor(): Promise<boolean> {
   return (await lerRoles()).some((r) => PODEM_EDITAR.includes(normalizar(r)));
 }

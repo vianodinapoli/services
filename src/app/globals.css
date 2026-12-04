@@ -28,6 +28,8 @@
 body {
   background: var(--color-content);
   color: #111827;
+  /* O "puxar para actualizar" é nosso (PuxarParaActualizar): o do browser não aparece por cima */
+  overscroll-behavior-y: none;
 }
 
 @keyframes toast-in {

@@ -4,6 +4,7 @@ import { useState, useTransition, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ObservacoesCampo from '@/components/ObservacoesCampo';
+import type { Item } from '@/lib/laravel-types';
 
 export type DadosCamiao = {
   id: number;
@@ -13,7 +14,11 @@ export type DadosCamiao = {
   numero_guia: string;
   tipo_atrelado?: string | null;
   observacoes?: string | null;
+  data_iso?: string;
+  items?: { operation_item_id?: number; nome: string; quantidade: number }[];
 };
+
+const fmt = (n: number) => n.toLocaleString('pt-PT', { maximumFractionDigits: 3 });
 
 const campo =
   'h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-base text-slate-900 shadow-sm placeholder:text-slate-400 ' +
@@ -26,11 +31,21 @@ function Erro({ texto }: { texto?: string }) {
 
 export default function FormEditarCamiao({
   camiao,
+  produtos = [],
+  transportadoras = [],
   voltarHref,
 }: {
   camiao: DadosCamiao;
+  produtos?: Item[];
+  transportadoras?: string[];
   voltarHref: string;
 }) {
+  // Quantidades que este camião já tem, por produto do plano
+  const doCamiao: Record<number, number> = {};
+  for (const l of camiao.items ?? []) if (l.operation_item_id) doCamiao[l.operation_item_id] = l.quantidade;
+  const [qtys, setQtys] = useState<Record<number, string>>(() =>
+    Object.fromEntries(produtos.map((p) => [p.id, doCamiao[p.id] ? String(doCamiao[p.id]) : ''])),
+  );
   const router = useRouter();
   const [, iniciar] = useTransition();
   const [enviando, setEnviando] = useState(false);
@@ -53,6 +68,11 @@ export default function FormEditarCamiao({
       numero_guia: txt('numero_guia'),
       tipo_atrelado: txt('tipo_atrelado') || null,
       observacoes: txt('observacoes') || null,
+      ...(txt('data') ? { data: txt('data') } : {}),
+      // Só manda as quantidades se o plano veio (sem ele não se sabe o saldo)
+      ...(produtos.length
+        ? { items: Object.fromEntries(produtos.map((p) => [p.id, (qtys[p.id] ?? '').replace(',', '.').trim() || 0])) }
+        : {}),
     };
 
     try {
@@ -99,6 +119,14 @@ export default function FormEditarCamiao({
       noValidate
     >
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+        {camiao.data_iso && (
+          <label className="block md:col-span-2">
+            <span className={rotulo}>Data</span>
+            <input type="date" name="data" defaultValue={camiao.data_iso} required className={campo} />
+            <Erro texto={erros.data} />
+          </label>
+        )}
+
         <label className="block">
           <span className={rotulo}>Matrícula</span>
           <input name="matricula" defaultValue={camiao.matricula} required className={campo} />
@@ -119,7 +147,12 @@ export default function FormEditarCamiao({
 
         <label className="block">
           <span className={rotulo}>Transportadora</span>
-          <input name="transportadora" defaultValue={camiao.transportadora} required className={campo} />
+          <input name="transportadora" list="transportadoras-editar" defaultValue={camiao.transportadora} required className={campo} />
+          <datalist id="transportadoras-editar">
+            {transportadoras.map((t) => (
+              <option key={t} value={t} />
+            ))}
+          </datalist>
           <Erro texto={erros.transportadora} />
         </label>
 
@@ -132,6 +165,43 @@ export default function FormEditarCamiao({
           </select>
           <Erro texto={erros.tipo_atrelado} />
         </label>
+
+        {produtos.length > 0 && (
+          <fieldset className="md:col-span-2">
+            <legend className={rotulo}>Quantidades</legend>
+            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+              {produtos.map((p) => {
+                // O saldo inclui o que este camião já tem (está a ser corrigido, não somado)
+                const saldo = p.saldo + (doCamiao[p.id] ?? 0);
+                return (
+                  <div key={p.id} className="px-4 py-3">
+                    <label className="flex items-center justify-between gap-4">
+                      <span className="text-slate-800">
+                        <span className="font-semibold">{p.nome}</span>
+                        <span className="block text-xs text-slate-500">
+                          Disponível: {fmt(saldo)} {p.unidade_label}
+                        </span>
+                      </span>
+                      <input
+                        inputMode="decimal"
+                        aria-label={`Quantidade de ${p.nome}`}
+                        value={qtys[p.id] ?? ''}
+                        onChange={(e) => setQtys({ ...qtys, [p.id]: e.target.value })}
+                        className={`${campo} !w-36 text-right`}
+                      />
+                    </label>
+                    <Erro texto={erros[`items.${p.id}`]} />
+                  </div>
+                );
+              })}
+            </div>
+            <Erro texto={erros.items} />
+          </fieldset>
+        )}
+
+        <p className="md:col-span-2 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
+          A assinatura do motorista não se altera.
+        </p>
 
         <div className="md:col-span-2">
           <ObservacoesCampo defaultValue={camiao.observacoes} erro={erros.observacoes} />

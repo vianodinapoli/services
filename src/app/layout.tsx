@@ -7,6 +7,7 @@ import InstalarApp from '@/components/InstalarApp';
 import RegistarSW from '@/components/RegistarSW';
 import SyncStatus from '@/components/SyncStatus';
 import Splash from '@/components/Splash';
+import PuxarParaActualizar from '@/components/PuxarParaActualizar';
 
 const dm = DM_Sans({ subsets: ['latin'], variable: '--font-dm' });
 const syne = Syne({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-syne' });
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen font-sans antialiased" suppressHydrationWarning>
         <Splash />
         <NavProgress />
+        <PuxarParaActualizar />
         {children}
         <FeitoHost />
         <InstalarApp />

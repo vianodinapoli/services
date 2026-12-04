@@ -4,6 +4,7 @@ import { laravel } from '@/lib/laravel';
 import { souGestor, lerRoles } from '@/lib/gestor';
 import PageHeader from '@/components/PageHeader';
 import FormEditarCamiao, { type DadosCamiao } from '@/components/FormEditarCamiao';
+import type { Operation } from '@/lib/laravel-types';
 
 export default async function EditarCamiaoPage({
   params,
@@ -23,7 +24,7 @@ export default async function EditarCamiaoPage({
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-semibold text-slate-900">Não tem permissão para editar</h2>
             <p className="mt-2 text-base text-slate-600">
-              Só os roles <b>gestor</b> e <b>super admin</b> podem editar registos.
+              Só os roles <b>gestor</b>, <b>administrador</b> e <b>super admin</b> podem editar registos.
             </p>
             <p className="mt-3 text-sm text-slate-500">
               Roles desta sessão:{' '}
@@ -44,14 +45,17 @@ export default async function EditarCamiaoPage({
     );
   }
 
-  const camiao = await laravel<DadosCamiao>(`/discharges/${did}`).catch(() => null);
+  const [camiao, operacao] = await Promise.all([
+    laravel<DadosCamiao>(`/discharges/${did}`).catch(() => null),
+    laravel<Operation>(`/operations/${id}`).catch(() => null),
+  ]);
   if (!camiao) notFound();
 
   return (
     <>
       <PageHeader title="Editar camião" subtitle={camiao.matricula} back={voltarHref} />
       <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 md:px-8 md:pt-10">
-        <FormEditarCamiao camiao={camiao} voltarHref={voltarHref} />
+        <FormEditarCamiao camiao={camiao} produtos={operacao?.items ?? []} transportadoras={operacao?.transportadoras ?? []} voltarHref={voltarHref} />
       </div>
     </>
   );
