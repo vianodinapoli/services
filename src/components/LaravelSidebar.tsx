@@ -53,8 +53,7 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
   const [aberto, setAberto] = useState(false);
   const [recolhida, setRecolhida] = useState(false);
 
-  // Ao abrir a app, o menu aparece aberto: no telemóvel abre por cima da página e no tablet
-  // fica expandido. Ao escolher uma página, volta ao normal (e a "recolhido", se foi essa a escolha).
+  // Ao escolher uma página, o menu do telemóvel fecha e volta a "recolhido", se foi essa a escolha.
   const paginaInicial = useRef<string | null>(pathname);
   useEffect(() => {
     if (pathname === paginaInicial.current) return; // ainda na página onde a app abriu
@@ -64,11 +63,18 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
     setAberto(false);
     try { setRecolhida(localStorage.getItem('sb-collapsed') === '1'); } catch {}
   }, [pathname]);
+  // Telemóvel: ao abrir a app o menu não abre; o botão ☰ pulsa e um balão diz que o menu está ali
+  const [dica, setDica] = useState(false);
   useEffect(() => {
     if (menuJaAbriu) return;
     menuJaAbriu = true;
-    if (window.matchMedia('(max-width: 767px)').matches) setAberto(true);
+    if (!window.matchMedia('(max-width: 767px)').matches) return;
+    try { if (sessionStorage.getItem('sb-dica')) return; sessionStorage.setItem('sb-dica', '1'); } catch {}
+    // sem limpeza: o efeito só corre uma vez por carregamento (menuJaAbriu)
+    setTimeout(() => setDica(true), 600);
+    setTimeout(() => setDica(false), 6600);
   }, []);
+  const abrirMenu = () => { setDica(false); setAberto(true); };
 
   // Pedidos por aprovar: só para quem os aprova
   const aprova = pode(permissoes, APROVAR);
@@ -122,13 +128,29 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
         className="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 text-slate-800 md:hidden"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)', height: 'calc(3.5rem + env(safe-area-inset-top, 0px))' }}
       >
-        <button
-          onClick={() => setAberto(true)}
-          aria-label="Abrir menu"
-          className={`flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 active:scale-95 ${foco}`}
-        >
-          <Icon name="menu" />
-        </button>
+        <div className="relative">
+          <button
+            onClick={abrirMenu}
+            aria-label="Abrir menu"
+            className={`flex h-11 w-11 items-center justify-center rounded-xl border transition active:scale-95 ${foco}
+              ${dica ? 'sb-pulso border-accent bg-accent text-white' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`}
+          >
+            <Icon name="menu" />
+          </button>
+          <button
+            type="button"
+            role="status"
+            onClick={abrirMenu}
+            tabIndex={dica ? 0 : -1}
+            aria-hidden={!dica}
+            className={`absolute left-0 top-full z-30 mt-3 w-max max-w-[calc(100vw-2rem)] rounded-xl bg-slate-900 px-4 py-2.5 text-left shadow-xl transition duration-300
+              before:absolute before:-top-1.5 before:left-[16px] before:h-3 before:w-3 before:rotate-45 before:rounded-[2px] before:bg-slate-900
+              ${dica ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-1 opacity-0'}`}
+          >
+            <span className="block text-sm font-bold text-white">O menu está aqui</span>
+            <span className="block text-xs text-slate-300">Toque para ver todas as páginas</span>
+          </button>
+        </div>
         <img src="/nitro-logo.png" alt="Nitro S.A" className="h-8 w-8 object-contain" />
         <span className="font-display text-base font-bold tracking-tight text-slate-900">SGO - GRUPO FEM</span>
       </div>
