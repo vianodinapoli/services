@@ -155,6 +155,11 @@ export default function DetalheCamiao({
               {/* Os 4 tempos */}
               <section className="border-b border-slate-100 p-5">
                 <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Tempos</h3>
+                {c.lancado_central ? (
+                  <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                    <b className="text-slate-900">Lançado directamente da Central.</b> Este camião não passou pelos 4 tempos.
+                  </p>
+                ) : (
                 <div className="grid grid-cols-2 gap-x-4 gap-y-3">
                   {tempos.map((t) => (
                     <div key={t.rotulo} className="min-w-0">
@@ -165,6 +170,7 @@ export default function DetalheCamiao({
                     </div>
                   ))}
                 </div>
+                )}
               </section>
 
               <dl className="grid grid-cols-2 gap-x-4 gap-y-4 p-5">

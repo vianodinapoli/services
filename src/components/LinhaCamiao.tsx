@@ -213,6 +213,11 @@ export default function LinhaCamiao({
             >
               {STATUS_LABEL[d.status]}
             </span>
+            {d.lancado_central && (
+              <span title="Lançado directamente da Central, sem os 4 tempos" className="whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
+                Lançado da central
+              </span>
+            )}
             {corAtraso && (
               <span className="flex items-center gap-1.5 whitespace-nowrap" title={textoAtraso}>
                 <span
