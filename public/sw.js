@@ -3,7 +3,7 @@
 //   A cópia guardada só é usada se a rede falhar ou o servidor responder com erro (ex.: Laravel em baixo).
 // - Nunca toca em /api/. Os lançamentos pendentes vivem em IndexedDB (lib/offline.ts).
 // - O handler de fetch também é exigido pelo Chrome para oferecer a instalação.
-const V = 'fem-v2'; // mudar apaga as cópias guardadas pela versão anterior
+const V = 'fem-v3'; // mudar apaga as cópias guardadas pela versão anterior
 
 self.addEventListener('install', () => self.skipWaiting());
 
