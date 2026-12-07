@@ -50,25 +50,51 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Páginas: rede primeiro; se falhar ou o servidor responder erro, usa a última cópia
+  // Páginas: rede primeiro; se falhar ou o servidor responder erro, usa a última cópia.
+  // A rede do porto (Starlink + antena) tem cortes de segundos: antes de desistir tenta mais duas vezes.
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
-      try {
-        const r = await fetch(req);
-        if (r.ok) {
-          if (!r.redirected) { const c = await caches.open(V); c.put(req, r.clone()); }
-          return r;
+      for (let tentativa = 0; tentativa < 3; tentativa++) {
+        try {
+          const r = await fetch(req);
+          if (r.ok) {
+            if (!r.redirected) { const c = await caches.open(V); c.put(req, r.clone()); }
+            return r;
+          }
+          return (await copiaGuardada(req)) || r;
+        } catch {
+          if (tentativa < 2) await esperar(tentativa === 0 ? 1500 : 3000);
         }
-        return (await caches.match(req)) || r;
-      } catch {
-        return (await caches.match(req)) || new Response(
-          'Sem ligação e esta página ainda não foi guardada. Abra-a uma vez com rede.',
-          { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
-        );
       }
+      return (await copiaGuardada(req)) || paginaSemRede();
     })());
   }
 });
+
+const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+// A mesma página; se não houver, a mesma página com outros filtros (?data=…)
+async function copiaGuardada(req) {
+  return (await caches.match(req)) || (await caches.match(req, { ignoreSearch: true }));
+}
+
+// Em vez de um texto seco: explica, tenta sozinha quando a rede voltar e deixa voltar atrás
+function paginaSemRede() {
+  const html = `<!doctype html><html lang="pt"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Sem ligação</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:#f1f5f9;color:#0f172a}
+.c{max-width:26rem;margin:1rem;padding:2rem;background:#fff;border-radius:1.5rem;box-shadow:0 10px 30px rgba(0,0,0,.08);text-align:center}
+h1{font-size:1.35rem;margin:.5rem 0}p{color:#475569;line-height:1.5}
+button,a{display:block;width:100%;box-sizing:border-box;margin-top:.75rem;padding:.9rem;border-radius:.9rem;font-size:1rem;font-weight:600;text-decoration:none;cursor:pointer}
+button{border:0;background:#1e3a8a;color:#fff}a{border:1px solid #cbd5e1;color:#334155;background:#fff}</style></head>
+<body><div class="c"><div style="font-size:2.5rem">📡</div><h1>Sem ligação à internet</h1>
+<p>A rede caiu e esta página ainda não estava guardada no tablet. Assim que a rede voltar, a página abre sozinha.</p>
+<p id="e" style="font-size:.85rem">A tentar de novo…</p>
+<button onclick="location.reload()">Tentar agora</button><a href="/">Ir para o início</a></div>
+<script>addEventListener('online',()=>location.reload());setInterval(()=>{fetch(location.href,{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok)location.reload()}).catch(()=>{})},5000)</script>
+</body></html>`;
+  return new Response(html, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
 
 // ── Notificações dos pedidos de combustível ──
 self.addEventListener('push', (event) => {
