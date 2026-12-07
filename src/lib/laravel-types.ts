@@ -30,7 +30,7 @@ export type Discharge = {
   status: StatusCamiao;
   total_sacos: number;
   peso_total_estimado: number;
-  /** Lançado directamente na Central: entra já concluído, sem os 4 tempos */
+  /** Lançado directamente na Central: sem saída do porto; ① registo, ③ e ④ da pesagem ficam nos tempos */
   lancado_central?: boolean;
 } & Tempos;
 

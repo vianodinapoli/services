@@ -20,12 +20,19 @@ export default function DetalheCamiao({
   camiao: c,
   href,
   className,
+  aberto: abertoFora,
+  onAbertoChange,
 }: {
   camiao: Camiao;
   href: string;
   className: string;
+  /** Opcional: quem usa o componente também o pode abrir (ex.: tocar na linha do camião). */
+  aberto?: boolean;
+  onAbertoChange?: (v: boolean) => void;
 }) {
-  const [aberto, setAberto] = useState(false);
+  const [abertoDentro, setAbertoDentro] = useState(false);
+  const aberto = abertoFora ?? abertoDentro;
+  const setAberto = (v: boolean) => (onAbertoChange ? onAbertoChange(v) : setAbertoDentro(v));
   const [montado, setMontado] = useState(false);
 
   useEffect(() => setMontado(true), []);
@@ -51,6 +58,7 @@ export default function DetalheCamiao({
     atraso_minutos: minAtraso,
     atraso_motivo: motivoAtraso,
     observacoes,
+    ticket_balanca: ticketBalanca,
     editado_por_nome: editadoPor,
     editado_em: editadoEm,
   } = c as Camiao & {
@@ -58,6 +66,7 @@ export default function DetalheCamiao({
     atraso_minutos?: number | null;
     atraso_motivo?: string | null;
     observacoes?: string | null;
+    ticket_balanca?: string | null;
     editado_por_nome?: string | null;
     editado_em?: string | null;
   };
@@ -70,7 +79,7 @@ export default function DetalheCamiao({
 
   // Os 4 tempos, com a hora do servidor (Maputo). "—" = ainda não aconteceu.
   const tempos = [
-    { rotulo: 'Carregado', hora: horaMaputo(c.carregado_em) },
+    { rotulo: c.lancado_central ? 'Lançado na central' : 'Carregado', hora: horaMaputo(c.carregado_em) },
     { rotulo: 'Saiu do porto', hora: horaMaputo(c.saiu_porto_em) },
     { rotulo: 'Chegou à balança', hora: horaMaputo(c.chegou_balanca_em) },
     { rotulo: 'Confirmado', hora: horaMaputo(c.saiu_descarga_em) },
@@ -80,6 +89,7 @@ export default function DetalheCamiao({
 
   const linhas: { rotulo: string; valor: string }[] = [
     { rotulo: 'Guia', valor: String(c.numero_guia ?? '—') },
+    ...(ticketBalanca ? [{ rotulo: 'Ticket balança', valor: ticketBalanca }] : []),
     { rotulo: 'Data e hora', valor: `${c.data ?? '—'}${horaBase ? ` ${horaBase}` : ''}` },
     { rotulo: 'Motorista', valor: String(c.motorista ?? '—') },
     { rotulo: 'Transportadora', valor: String(c.transportadora ?? '—') },
@@ -155,11 +165,17 @@ export default function DetalheCamiao({
               {/* Os 4 tempos */}
               <section className="border-b border-slate-100 p-5">
                 <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Tempos</h3>
-                {c.lancado_central ? (
+                {c.lancado_central && !c.carregado_em ? (
                   <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
                     <b className="text-slate-900">Lançado directamente da Central.</b> Este camião não passou pelos 4 tempos.
                   </p>
                 ) : (
+                <>
+                {c.lancado_central && (
+                  <p className="mb-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-600">
+                    <b className="text-slate-900">Lançado directamente da Central:</b> não passou pela saída do porto.
+                  </p>
+                )}
                 <div className="grid grid-cols-2 gap-x-4 gap-y-3">
                   {tempos.map((t) => (
                     <div key={t.rotulo} className="min-w-0">
@@ -170,6 +186,7 @@ export default function DetalheCamiao({
                     </div>
                   ))}
                 </div>
+                </>
                 )}
               </section>
 

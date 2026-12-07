@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useTransition, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useTransition, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -45,6 +45,8 @@ export default function LinhaCamiao({
   const [arrastando, setArrastando] = useState(false);
   const [passou, setPassou] = useState(false);
   const dxRef = useRef(0);
+  const [verDetalhe, setVerDetalhe] = useState(false);
+  const moveu = useRef(false); // houve arrasto: o toque não abre os detalhes
   const inicio = useRef<{ x: number; y: number; id: number; largura: number; ativo: boolean } | null>(null);
 
   const ocupado = enviando || pendente || feito;
@@ -100,6 +102,7 @@ export default function LinhaCamiao({
   }
 
   function aoPressionar(e: ReactPointerEvent<HTMLDivElement>) {
+    moveu.current = false;
     if (!podeDeslizar) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     inicio.current = { x: e.clientX, y: e.clientY, id: e.pointerId, largura: e.currentTarget.offsetWidth, ativo: false };
@@ -119,6 +122,7 @@ export default function LinhaCamiao({
         return;
       }
       i.ativo = true;
+      moveu.current = true;
       e.currentTarget.setPointerCapture(e.pointerId);
       setArrastando(true);
     }
@@ -145,6 +149,16 @@ export default function LinhaCamiao({
     inicio.current = null;
     setArrastando(false);
     repor();
+  }
+
+  // Tocar na linha abre os detalhes (como o olho). Não conta: arrastar, botões e ligações,
+  // nem cliques que vêm do próprio modal (o React passa-os pelo portal até aqui).
+  function abrirPelaLinha(e: ReactMouseEvent<HTMLDivElement>) {
+    if (moveu.current || ocupado) return;
+    const alvo = e.target as HTMLElement;
+    if (!e.currentTarget.contains(alvo)) return;
+    if (alvo.closest('a, button, input, select, textarea, label')) return;
+    setVerDetalhe(true);
   }
 
   const horaBase = horaMaputo(d.carregado_em) ?? d.hora_saida_porto;
@@ -183,12 +197,13 @@ export default function LinhaCamiao({
         onPointerMove={aoMover}
         onPointerUp={aoSoltar}
         onPointerCancel={aoCancelar}
+        onClick={abrirPelaLinha}
         style={{
           transform: `translateX(${dx}px)`,
           transition: arrastando ? 'none' : 'transform 200ms ease',
           touchAction: podeDeslizar ? 'pan-y' : undefined,
         }}
-        className={`relative flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-sm md:flex-nowrap md:gap-4 md:px-4 md:py-2 ${
+        className={`relative flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-sm transition-colors hover:border-slate-300 md:flex-nowrap md:gap-4 md:px-4 md:py-2 ${
           podeDeslizar ? 'select-none' : ''
         } ${ocupado ? 'opacity-70' : ''}`}
       >
@@ -202,8 +217,8 @@ export default function LinhaCamiao({
           )}
         </div>
 
-        {/* Identificação */}
-        <div className="min-w-0 flex-1">
+        {/* Identificação (largura mínima: as etiquetas não passam por cima das colunas) */}
+        <div className="min-w-0 flex-1 md:min-w-[8rem] lg:min-w-[10rem]">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="whitespace-nowrap text-xl font-bold tracking-tight text-slate-900 md:text-lg">
               {d.matricula}
@@ -214,7 +229,7 @@ export default function LinhaCamiao({
               {STATUS_LABEL[d.status]}
             </span>
             {d.lancado_central && (
-              <span title="Lançado directamente da Central, sem os 4 tempos" className="whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
+              <span title="Lançado directamente da Central, sem saída do porto" className="whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
                 Lançado da central
               </span>
             )}
@@ -241,6 +256,8 @@ export default function LinhaCamiao({
           {/* Tablet e computador: tudo numa linha */}
           <p className="hidden truncate text-sm text-slate-600 md:block">
             {d.motorista} · {d.transportadora}
+            {/* tablet ao alto: a guia vem aqui, a coluna só aparece com mais largura */}
+            <span className="lg:hidden"> · Guia {d.numero_guia}</span>
           </p>
 
           {carregado && (
@@ -251,12 +268,12 @@ export default function LinhaCamiao({
         </div>
 
         {/* Colunas de tablet e computador */}
-        <div className="hidden w-28 shrink-0 md:block">
+        <div className="hidden w-28 shrink-0 lg:block">
           <div className="text-xs font-medium text-slate-500">Guia</div>
           <div className="truncate text-sm font-semibold text-slate-900">{d.numero_guia}</div>
         </div>
 
-        <div className="hidden w-36 shrink-0 lg:block">
+        <div className="hidden w-36 shrink-0 xl:block">
           <div className="text-xs font-medium text-slate-500">Data e hora</div>
           <div className="whitespace-nowrap text-sm font-semibold text-slate-900">
             {d.data}
@@ -264,7 +281,7 @@ export default function LinhaCamiao({
           </div>
         </div>
 
-        <div className="hidden w-16 shrink-0 text-right md:block">
+        <div className="hidden w-16 shrink-0 text-right lg:block">
           <div className="text-xs font-medium text-slate-500">Sacos</div>
           <div className="text-sm font-semibold text-slate-900">{d.total_sacos}</div>
         </div>
@@ -274,8 +291,8 @@ export default function LinhaCamiao({
           <div className="text-xs font-medium text-slate-500">Estimado</div>
         </div>
 
-        {/* Botões: empilhados no telemóvel, lado a lado no tablet */}
-        <div className="flex shrink-0 flex-col gap-2 md:flex-row md:gap-4">
+        {/* Botões: empilhados no telemóvel e no tablet ao alto, lado a lado com mais largura */}
+        <div className="flex shrink-0 flex-col gap-2 lg:flex-row lg:gap-4">
           {/* Editar: só gestor */}
           {podeEditar && editarHref && (
             <Link
@@ -306,6 +323,8 @@ export default function LinhaCamiao({
             camiao={d}
             href={`/operacoes/${operacaoId}/camioes/${d.id}`}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 active:bg-slate-100 md:h-12 md:w-12"
+            aberto={verDetalhe}
+            onAbertoChange={setVerDetalhe}
           />
         </div>
 
