@@ -13,6 +13,8 @@ export type DadosCamiao = {
   transportadora: string;
   numero_guia: string;
   tipo_atrelado?: string | null;
+  matricula_atrelado_1?: string | null;
+  matricula_atrelado_2?: string | null;
   observacoes?: string | null;
   data_iso?: string;
   items?: { operation_item_id?: number; nome: string; quantidade: number }[];
@@ -51,6 +53,7 @@ export default function FormEditarCamiao({
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [erros, setErros] = useState<Record<string, string>>({});
+  const [tipoAtrelado, setTipoAtrelado] = useState(camiao.tipo_atrelado ?? '');
 
   async function aoSubmeter(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -67,6 +70,8 @@ export default function FormEditarCamiao({
       transportadora: txt('transportadora'),
       numero_guia: txt('numero_guia'),
       tipo_atrelado: txt('tipo_atrelado') || null,
+      matricula_atrelado_1: txt('matricula_atrelado_1') || null,
+      matricula_atrelado_2: tipoAtrelado === 'link' ? txt('matricula_atrelado_2') || null : null,
       observacoes: txt('observacoes') || null,
       ...(txt('data') ? { data: txt('data') } : {}),
       // Só manda as quantidades se o plano veio (sem ele não se sabe o saldo)
@@ -158,13 +163,49 @@ export default function FormEditarCamiao({
 
         <label className="block">
           <span className={rotulo}>Atrelado</span>
-          <select name="tipo_atrelado" defaultValue={camiao.tipo_atrelado ?? ''} className={campo}>
+          <select
+            name="tipo_atrelado"
+            value={tipoAtrelado}
+            onChange={(e) => setTipoAtrelado(e.target.value)}
+            className={campo}
+          >
             <option value="">Não definido</option>
             <option value="normal">Normal</option>
             <option value="link">Link</option>
           </select>
           <Erro texto={erros.tipo_atrelado} />
         </label>
+
+        {tipoAtrelado && (
+          <div className={`grid gap-4 md:col-span-2 ${tipoAtrelado === 'link' ? 'md:grid-cols-2' : ''}`}>
+            <label className="block">
+              <span className={rotulo}>{tipoAtrelado === 'link' ? 'Matrícula do 1.º atrelado' : 'Matrícula do atrelado'}</span>
+              <input
+                name="matricula_atrelado_1"
+                defaultValue={camiao.matricula_atrelado_1 ?? ''}
+                maxLength={20}
+                autoCapitalize="characters"
+                placeholder="Opcional"
+                className={`${campo} uppercase`}
+              />
+              <Erro texto={erros.matricula_atrelado_1} />
+            </label>
+            {tipoAtrelado === 'link' && (
+              <label className="block">
+                <span className={rotulo}>Matrícula do 2.º atrelado</span>
+                <input
+                  name="matricula_atrelado_2"
+                  defaultValue={camiao.matricula_atrelado_2 ?? ''}
+                  maxLength={20}
+                  autoCapitalize="characters"
+                  placeholder="Opcional"
+                  className={`${campo} uppercase`}
+                />
+                <Erro texto={erros.matricula_atrelado_2} />
+              </label>
+            )}
+          </div>
+        )}
 
         {produtos.length > 0 && (
           <fieldset className="md:col-span-2">

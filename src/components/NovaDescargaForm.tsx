@@ -7,9 +7,13 @@ import { fmt, type Operation } from '@/lib/laravel-types';
 import { registarDescarga, listar } from '@/lib/offline';
 import CartaNovaAviso from '@/components/CartaNovaAviso';
 import MatriculaInput from '@/components/MatriculaInput';
+import ObservacoesCampo from '@/components/ObservacoesCampo';
 
 const input =
   'h-14 w-full rounded-lg border border-gray-300 bg-white px-4 text-base focus:border-accent focus:outline-none focus:ring-2 focus:ring-red-200';
+/** Atrelado normal leva até 24 sacos (Discharge::LIMITE_ATRELADO_NORMAL no Laravel). */
+const LIMITE_NORMAL = 24;
+
 const card = 'space-y-4 rounded-xl border border-[#e9ecef] bg-white p-5';
 
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
@@ -29,12 +33,27 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
   const [qtys, setQtys] = useState<Record<number, string>>({});
   const [matricula, setMatricula] = useState('');
   const [motorista, setMotorista] = useState('');
+  const [atrelado, setAtrelado] = useState<'' | 'normal' | 'link'>('');
+  const [obsKey, setObsKey] = useState(0);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [aviso, setAviso] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const err = (k: string) => errors[k]?.[0];
   const hoje = new Date().toLocaleDateString('en-CA');
+
+  // Sacos deste camião, para avisar se o tipo de atrelado não bate certo (como na central)
+  const sacos = operation.items
+    .filter((it) => it.unidade === 'saco')
+    .reduce((t, it) => t + (parseFloat(String(qtys[it.id] ?? '').replace(',', '.')) || 0), 0);
+  const avisoAtrelado =
+    atrelado && sacos > 0
+      ? atrelado === 'normal' && sacos > LIMITE_NORMAL
+        ? `${sacos} sacos é mais do que um atrelado normal (${LIMITE_NORMAL}). Confirme o tipo.`
+        : atrelado === 'link' && sacos <= LIMITE_NORMAL
+          ? `${sacos} sacos não passa de ${LIMITE_NORMAL}. É mesmo um atrelado link?`
+          : null
+      : null;
 
   // Guarda esta página no tablet para abrir sem rede (a cópia vem do que foi carregado com rede)
   useEffect(() => {
@@ -49,6 +68,8 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
     setQtys({});
     setMatricula('');
     setMotorista('');
+    setAtrelado('');
+    setObsKey((k) => k + 1);
     setErrors({});
     sig.current?.clear();
   }
@@ -56,6 +77,12 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
+
+    if (!atrelado) {
+      setErrors({ tipo_atrelado: ['Escolha o tipo de atrelado (normal ou link).'] });
+      document.getElementById('campo-atrelado')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
 
     if (!sig.current || sig.current.isEmpty()) {
       setErrors({ assinatura: ['A assinatura do motorista é obrigatória.'] });
@@ -76,7 +103,11 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
           matricula: f.get('matricula'),
           transportadora: f.get('transportadora'),
           numero_guia: f.get('numero_guia'),
-          tipo_atrelado: f.get('tipo_atrelado'),
+          tipo_atrelado: atrelado,
+          observacoes: String(f.get('observacoes') ?? '').trim() || null,
+          matricula_atrelado_1: String(f.get('matricula_atrelado_1') ?? '').trim().toUpperCase() || null,
+          matricula_atrelado_2:
+            atrelado === 'link' ? String(f.get('matricula_atrelado_2') ?? '').trim().toUpperCase() || null : null,
           items: qtys,
           assinatura: sig.current.getCanvas().toDataURL('image/png'),
           // Hora do toque no tablet: o servidor deve usá-la em vez da hora de recepção
@@ -169,12 +200,71 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
             <option key={t} value={t} />
           ))}
         </datalist>
-        <Field label="Tipo de atrelado" error={err('tipo_atrelado')}>
-          <select name="tipo_atrelado" defaultValue="normal" className={input}>
-            <option value="normal">Atrelado normal</option>
-            <option value="link">Atrelado link</option>
-          </select>
-        </Field>
+        <div id="campo-atrelado">
+          <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500">Tipo de atrelado</span>
+          <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Tipo de atrelado">
+            {([
+              ['normal', 'Normal', `até ${LIMITE_NORMAL} sacos`],
+              ['link', 'Link', `mais de ${LIMITE_NORMAL} sacos`],
+            ] as const).map(([v, rotulo, sub]) => {
+              const ativo = atrelado === v;
+              return (
+                <button
+                  key={v}
+                  type="button"
+                  role="radio"
+                  aria-checked={ativo}
+                  onClick={() => {
+                    setAtrelado(v);
+                    setErrors(({ tipo_atrelado: _, ...resto }) => resto);
+                  }}
+                  className={`flex h-16 flex-col items-center justify-center rounded-xl border-2 text-base font-bold transition active:scale-[0.98] ${
+                    ativo
+                      ? v === 'link'
+                        ? 'border-accent bg-accent text-white'
+                        : 'border-blue-700 bg-blue-700 text-white'
+                      : 'border-gray-300 bg-white text-slate-700'
+                  }`}
+                >
+                  {rotulo}
+                  <span className={`text-xs font-medium ${ativo ? 'text-white/80' : 'text-gray-500'}`}>{sub}</span>
+                </button>
+              );
+            })}
+          </div>
+          {err('tipo_atrelado') && <span className="mt-1 block text-sm text-red-600">{err('tipo_atrelado')}</span>}
+          {avisoAtrelado && (
+            <p className="mt-2 rounded-lg bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-700">{avisoAtrelado}</p>
+          )}
+        </div>
+
+        {atrelado && (
+          <div className={`grid gap-4 ${atrelado === 'link' ? 'grid-cols-2' : ''}`}>
+            <Field
+              label={atrelado === 'link' ? 'Matrícula do 1.º atrelado' : 'Matrícula do atrelado'}
+              error={err('matricula_atrelado_1')}
+            >
+              <input
+                name="matricula_atrelado_1"
+                maxLength={20}
+                autoCapitalize="characters"
+                placeholder="Opcional"
+                className={`${input} uppercase`}
+              />
+            </Field>
+            {atrelado === 'link' && (
+              <Field label="Matrícula do 2.º atrelado" error={err('matricula_atrelado_2')}>
+                <input
+                  name="matricula_atrelado_2"
+                  maxLength={20}
+                  autoCapitalize="characters"
+                  placeholder="Opcional"
+                  className={`${input} uppercase`}
+                />
+              </Field>
+            )}
+          </div>
+        )}
       </section>
 
       <section className={card}>
@@ -199,6 +289,10 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
           </div>
         ))}
         {err('items') && <p className="text-sm text-red-600">{err('items')}</p>}
+      </section>
+
+      <section className={card}>
+        <ObservacoesCampo key={obsKey} erro={err('observacoes')} />
       </section>
 
       <section className={card}>

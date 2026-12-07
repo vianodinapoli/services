@@ -93,6 +93,14 @@ export default async function CamiaoPage({ params }: { params: Promise<{ id: str
           </Linha>
           <Linha label="Atrelado">
             {d.tipo_atrelado ? <span className="uppercase">{d.tipo_atrelado}</span> : 'Não definido'}
+            {(d.matricula_atrelado_1 || d.matricula_atrelado_2) && (
+              <>
+                <br />
+                <span className="font-semibold tracking-wide">
+                  {[d.matricula_atrelado_1, d.matricula_atrelado_2].filter(Boolean).join(' / ')}
+                </span>
+              </>
+            )}
             {d.atrelado_aviso && (
               <>
                 <br />

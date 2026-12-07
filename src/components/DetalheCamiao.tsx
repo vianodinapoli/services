@@ -64,6 +64,8 @@ export default function DetalheCamiao({
     peso_bruto: pesoBruto,
     tara,
     peso_liquido: pesoLiquido,
+    matricula_atrelado_1: matAtr1,
+    matricula_atrelado_2: matAtr2,
   } = c as Camiao & {
     nivel_atraso?: string | null;
     atraso_minutos?: number | null;
@@ -75,6 +77,8 @@ export default function DetalheCamiao({
     peso_bruto?: number | null;
     tara?: number | null;
     peso_liquido?: number | null;
+    matricula_atrelado_1?: string | null;
+    matricula_atrelado_2?: string | null;
   };
 
   const corAtraso = nivel ? COR_ATRASO[nivel] : undefined;
@@ -100,6 +104,9 @@ export default function DetalheCamiao({
     { rotulo: 'Motorista', valor: String(c.motorista ?? '—') },
     { rotulo: 'Transportadora', valor: String(c.transportadora ?? '—') },
     { rotulo: 'Atrelado', valor: c.tipo_atrelado ? (c.tipo_atrelado === 'link' ? 'Link' : 'Normal') : '—' },
+    ...([matAtr1, matAtr2].some(Boolean)
+      ? [{ rotulo: 'Matrícula do atrelado', valor: [matAtr1, matAtr2].filter(Boolean).join(' / ') }]
+      : []),
     { rotulo: 'Sacos', valor: String(c.total_sacos ?? '—') },
   ];
 

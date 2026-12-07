@@ -27,6 +27,8 @@ export type Discharge = {
   transportadora: string;
   numero_guia: string;
   tipo_atrelado: 'normal' | 'link' | null;
+  matricula_atrelado_1?: string | null;
+  matricula_atrelado_2?: string | null;
   status: StatusCamiao;
   total_sacos: number;
   peso_total_estimado: number;
@@ -95,6 +97,8 @@ export type DischargeDetail = {
   transportadora: string;
   transportadora_extra: boolean;
   tipo_atrelado: 'normal' | 'link' | null;
+  matricula_atrelado_1?: string | null;
+  matricula_atrelado_2?: string | null;
   atrelado_aviso: string | null;
   assinatura: { imagem: string; nome: string; em: string | null } | null;
   items: {
