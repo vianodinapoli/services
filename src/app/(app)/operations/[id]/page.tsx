@@ -4,6 +4,7 @@ import { laravel } from '@/lib/laravel';
 import PageHeader from '@/components/PageHeader';
 import FlashToast from '@/components/FlashToast';
 import AutoRefresh from '@/components/AutoRefresh';
+import FormPesquisaAuto from '@/components/FormPesquisaAuto';
 import { Icon } from '@/components/icons';
 import { fmt, STATUS_COLOR, STATUS_LABEL, type DischargeList, type Operation } from '@/lib/laravel-types';
 
@@ -141,7 +142,7 @@ export default async function OperacaoPage({
         {/* Filtros */}
         <section className={`${cartao} p-5 md:p-3 xl:p-5`}>
           <h2 className={`${tituloSecao} mb-4 md:mb-2 xl:mb-4`}>Filtros</h2>
-          <form method="get" action={base} className="grid gap-4 md:grid-cols-4 md:gap-3 xl:gap-4">
+          <FormPesquisaAuto action={base} className="grid gap-4 md:grid-cols-4 md:gap-3 xl:gap-4">
             <div>
               <label htmlFor="q" className={rotuloCampo}>Pesquisa</label>
               <input id="q" name="q" defaultValue={sp.q} placeholder="Matrícula, motorista, guia" className={campo} />
@@ -184,12 +185,6 @@ export default async function OperacaoPage({
               </select>
             </div>
             <div className="flex items-end gap-2">
-              <button
-                type="submit"
-                className="h-12 rounded-xl bg-accent px-5 text-sm font-semibold text-white md:h-10 xl:h-12"
-              >
-                Filtrar
-              </button>
               <Link
                 href={base}
                 className="flex h-12 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50 md:h-10 xl:h-12"
@@ -197,7 +192,7 @@ export default async function OperacaoPage({
                 Limpar
               </Link>
             </div>
-          </form>
+          </FormPesquisaAuto>
         </section>
 
         <section className="space-y-4">

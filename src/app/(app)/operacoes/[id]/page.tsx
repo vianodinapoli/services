@@ -7,6 +7,7 @@ import AvisoPlaneada from '@/components/AvisoPlaneada';
 import FlashToast from '@/components/FlashToast';
 import AtualizarAuto from '@/components/AtualizarAuto';
 import LinhaCamiao from '@/components/LinhaCamiao';
+import FormPesquisaAuto from '@/components/FormPesquisaAuto';
 import { Icon } from '@/components/icons';
 import ModalBalanco from '@/components/ModalBalanco';
 import BalancoConfirmados from '@/components/BalancoConfirmados';
@@ -413,7 +414,7 @@ export default async function OperacaoPage({
             })}
           </nav>
 
-          <form method="get" action={base} className="space-y-2">
+          <FormPesquisaAuto action={base} className="space-y-2">
             {sp.st && <input type="hidden" name="st" value={sp.st} />}
             {sp.rd && <input type="hidden" name="rd" value={sp.rd} />}
             {sp.rf && <input type="hidden" name="rf" value={sp.rf} />}
@@ -429,7 +430,6 @@ export default async function OperacaoPage({
                   className={`${campo} pl-9`}
                 />
               </div>
-              <button className={botaoEscuro}>Pesquisar</button>
             </div>
 
             <details className={`group ${cartao} px-3 py-1 md:px-5 md:py-2`} open={filtrosAvancados}>
@@ -492,7 +492,7 @@ export default async function OperacaoPage({
                 Limpar filtros
               </Link>
             )}
-          </form>
+          </FormPesquisaAuto>
 
           {/* Contagem e legenda dos ícones */}
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

@@ -61,6 +61,9 @@ export default function DetalheCamiao({
     ticket_balanca: ticketBalanca,
     editado_por_nome: editadoPor,
     editado_em: editadoEm,
+    peso_bruto: pesoBruto,
+    tara,
+    peso_liquido: pesoLiquido,
   } = c as Camiao & {
     nivel_atraso?: string | null;
     atraso_minutos?: number | null;
@@ -69,6 +72,9 @@ export default function DetalheCamiao({
     ticket_balanca?: string | null;
     editado_por_nome?: string | null;
     editado_em?: string | null;
+    peso_bruto?: number | null;
+    tara?: number | null;
+    peso_liquido?: number | null;
   };
 
   const corAtraso = nivel ? COR_ATRASO[nivel] : undefined;
@@ -95,8 +101,29 @@ export default function DetalheCamiao({
     { rotulo: 'Transportadora', valor: String(c.transportadora ?? '—') },
     { rotulo: 'Atrelado', valor: c.tipo_atrelado ? (c.tipo_atrelado === 'link' ? 'Link' : 'Normal') : '—' },
     { rotulo: 'Sacos', valor: String(c.total_sacos ?? '—') },
-    { rotulo: 'Peso estimado', valor: `${fmt(c.peso_total_estimado, 0)} kg` },
   ];
+
+  // Peso na balança: o líquido quando já tem as duas pesagens; senão, a que existir
+  const estimado = Number(c.peso_total_estimado) || 0;
+  const temLiquido = pesoLiquido != null;
+  const balancaValor = temLiquido
+    ? `${fmt(pesoLiquido, 0)} kg`
+    : pesoBruto != null
+      ? `${fmt(pesoBruto, 0)} kg`
+      : tara != null
+        ? `${fmt(tara, 0)} kg`
+        : '—';
+  const balancaNota = temLiquido
+    ? 'Líquido (bruto − tara)'
+    : pesoBruto != null
+      ? 'Bruto · falta a tara'
+      : tara != null
+        ? 'Tara · falta o bruto'
+        : 'Ainda não pesou';
+  const diferenca = temLiquido && estimado > 0 ? (pesoLiquido as number) - estimado : null;
+  const difPct = diferenca != null ? (diferenca / estimado) * 100 : null;
+  const difCor =
+    difPct == null ? '' : Math.abs(difPct) <= 2 ? 'text-emerald-700' : Math.abs(difPct) <= 5 ? 'text-orange-700' : 'text-red-700';
 
   return (
     <>
@@ -188,6 +215,35 @@ export default function DetalheCamiao({
                 </div>
                 </>
                 )}
+              </section>
+
+              {/* Peso estimado ao lado do peso da balança */}
+              <section className="grid grid-cols-2 gap-3 border-b border-slate-100 p-5">
+                <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                  <div className="text-xs font-medium text-slate-500">Peso estimado</div>
+                  <div className="mt-0.5 text-lg font-bold tabular-nums tracking-tight text-slate-900">
+                    {fmt(c.peso_total_estimado, 0)} kg
+                  </div>
+                  <div className="text-xs text-slate-500">Pelos sacos registados</div>
+                </div>
+                <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                  <div className="text-xs font-medium text-slate-500">Peso na balança</div>
+                  <div
+                    className={`mt-0.5 text-lg font-bold tabular-nums tracking-tight ${
+                      balancaValor === '—' ? 'text-slate-300' : 'text-slate-900'
+                    }`}
+                  >
+                    {balancaValor}
+                  </div>
+                  <div className="text-xs text-slate-500">{balancaNota}</div>
+                  {diferenca != null && (
+                    <div className={`mt-0.5 text-xs font-semibold tabular-nums ${difCor}`}>
+                      {diferenca > 0 ? '+' : diferenca < 0 ? '−' : ''}
+                      {fmt(Math.abs(diferenca), 0)} kg ({difPct! > 0 ? '+' : ''}
+                      {fmt(difPct!, 1)}%)
+                    </div>
+                  )}
+                </div>
               </section>
 
               <dl className="grid grid-cols-2 gap-x-4 gap-y-4 p-5">
