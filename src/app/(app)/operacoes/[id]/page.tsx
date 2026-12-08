@@ -381,7 +381,22 @@ export default async function OperacaoPage({
 
         {/* Camiões */}
         <section className="space-y-5">
-          <Titulo>Camiões</Titulo>
+          <Titulo
+            aside={
+              op.camioes_distintos !== undefined && (
+                <span
+                  className="text-xs tabular-nums text-slate-500 md:text-sm"
+                  title="Matrículas sem repetir: cada camião conta uma vez, mesmo com várias viagens"
+                >
+                  <b className="font-semibold text-slate-800">{op.camioes_distintos}</b>{' '}
+                  {op.camioes_distintos === 1 ? 'camião diferente' : 'camiões diferentes'}
+                  {op.camioes_count > op.camioes_distintos && ` · ${op.camioes_count} viagens`}
+                </span>
+              )
+            }
+          >
+            Camiões
+          </Titulo>
 
           {/* Separadores: numa linha com scroll no telemóvel, quebram linha a partir do tablet */}
           <nav

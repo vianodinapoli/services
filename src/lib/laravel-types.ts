@@ -47,6 +47,8 @@ export type Operation = {
   esperado_ton: number;
   recebido_ton: number;
   camioes_count: number;
+  /** Camiões diferentes (matrículas sem repetir). */
+  camioes_distintos?: number;
   pendentes_count: number;
   pendente_desde: number | null;
   transportadoras: string[];
