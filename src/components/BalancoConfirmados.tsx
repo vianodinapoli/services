@@ -119,15 +119,48 @@ export default function BalancoConfirmados({
         </Bloco>
 
         {r.produtos && r.produtos.length > 0 && (
-          <Bloco titulo={r.produtos.length > 1 ? 'Tipos de carga' : 'Tipo de carga'}>
-            {r.produtos.map((p) => (
-              <Linha
-                key={p.nome}
-                rotulo={p.nome}
-                valor={`${fmt(p.quantidade)} ${p.unidade_label}`}
-                forte
-              />
-            ))}
+          <Bloco titulo="Recebido (quantidade × kg)">
+            {r.produtos.map((p) => {
+              const tonelada = p.unidade === 'tonelada';
+              const temKg = !tonelada && p.kg_unidade != null && p.kg_unidade > 0;
+              return (
+                <div key={p.nome} className="py-1.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-sm font-semibold text-slate-900">{p.nome}</span>
+                    <span className="whitespace-nowrap text-base font-bold tabular-nums text-slate-900">
+                      {fmt(p.quantidade)} {p.unidade_label}
+                    </span>
+                  </div>
+                  {temKg && p.peso_kg != null && (
+                    <div className="flex items-baseline justify-between gap-3 text-xs tabular-nums text-slate-500">
+                      <span>
+                        {fmt(p.quantidade)} × {fmt(p.kg_unidade!)} kg
+                      </span>
+                      <span className="font-semibold text-slate-700">
+                        {fmt(p.peso_kg)} kg · {fmt(p.peso_kg / 1000, 1)} t
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+            {r.recebido_plano_ton != null && (
+              <>
+                <Linha rotulo="Total pelo plano" valor={ton(r.recebido_plano_ton)} forte />
+                <Linha rotulo="Na balança (líquido)" valor={ton(r.toneladas)} />
+                {r.toneladas != null && r.recebido_plano_ton > 0 && (() => {
+                  const dif = Math.round((r.toneladas - r.recebido_plano_ton) * 1000) / 1000;
+                  const pct = (dif / r.recebido_plano_ton) * 100;
+                  return (
+                    <Linha
+                      rotulo="Diferença balança − plano"
+                      valor={`${dif > 0 ? '+' : dif < 0 ? '−' : ''}${fmt(Math.abs(dif), 1)} t (${fmt(Math.abs(pct), 1)}%)`}
+                      tom={Math.abs(pct) <= 2 ? 'ok' : 'alerta'}
+                    />
+                  );
+                })()}
+              </>
+            )}
           </Bloco>
         )}
 

@@ -142,8 +142,13 @@ export type DischargeList = {
 
 export type RelatorioProduto = {
   nome: string;
+  unidade?: string | null;
   unidade_label: string;
   quantidade: number;
+  /** kg de cada saco (tonelada = 1000) */
+  kg_unidade?: number | null;
+  /** quantidade × kg_unidade */
+  peso_kg?: number | null;
 };
 
 export type RelatorioConfirmados = {
@@ -164,4 +169,6 @@ export type RelatorioConfirmados = {
 
   // Tipo(s) de carga confirmados no intervalo, com a quantidade de cada um
   produtos?: RelatorioProduto[];
+  /** Soma de quantidade × kg de cada produto, em toneladas */
+  recebido_plano_ton?: number | null;
 };
