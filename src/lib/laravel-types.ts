@@ -149,6 +149,18 @@ export type RelatorioProduto = {
   kg_unidade?: number | null;
   /** quantidade × kg_unidade */
   peso_kg?: number | null;
+  id?: number;
+  /** Quantidade do plano (BL) */
+  plano?: number | null;
+  /** Lançado no porto dentro do intervalo */
+  porto?: number | null;
+  /** Lançado no porto desde o início até ao fim do intervalo */
+  porto_acumulado?: number | null;
+  /** Plano − lançado até ao fim do intervalo */
+  falta?: number | null;
+  plano_ton?: number | null;
+  porto_ton?: number | null;
+  acumulado_ton?: number | null;
 };
 
 export type RelatorioConfirmados = {
@@ -171,4 +183,10 @@ export type RelatorioConfirmados = {
   produtos?: RelatorioProduto[];
   /** Soma de quantidade × kg de cada produto, em toneladas */
   recebido_plano_ton?: number | null;
+  /** Lançado no porto no intervalo, pelo plano (sacos × kg), em t */
+  porto_ton?: number | null;
+  /** Lançado no porto até ao fim do intervalo, em t */
+  acumulado_ton?: number | null;
+  /** Total do plano (BL), em t */
+  plano_ton?: number | null;
 };
