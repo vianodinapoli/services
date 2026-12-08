@@ -223,59 +223,6 @@ export default async function OperacaoPage({
 
   const pendentes = op.pendentes_count > 0;
 
-  const barraPaginas = (onde: 'topo' | 'fim') =>
-    meta.ultima > 1 ? (
-      <nav aria-label={onde === 'topo' ? 'Paginação (topo)' : 'Paginação'} className={`flex flex-wrap items-center justify-center gap-2 sm:gap-3 ${onde === 'fim' ? 'pt-4' : ''}`}>
-        {meta.pagina > 1 ? (
-          <Link href={href({ pagina: String(meta.pagina - 1) })} className={botaoPagina}>
-            Anterior
-          </Link>
-        ) : (
-          <span className={botaoPaginaOff} aria-disabled="true">
-            Anterior
-          </span>
-        )}
-
-        {/* Telemóvel: só "x / y". A partir de sm: números. */}
-        <span className="px-2 text-sm font-medium tabular-nums text-slate-600 sm:hidden">
-          {meta.pagina} / {meta.ultima}
-        </span>
-
-        <div className="hidden items-center gap-2 sm:flex sm:gap-3">
-          {paginas(meta.pagina, meta.ultima).map((n, i) =>
-            n === '...' ? (
-              <span key={`e${i}`} className="px-1 text-slate-400" aria-hidden="true">
-                …
-              </span>
-            ) : (
-              <Link
-                key={n}
-                href={href({ pagina: n === 1 ? undefined : String(n) })}
-                aria-current={n === meta.pagina ? 'page' : undefined}
-                className={`flex h-10 min-w-10 items-center justify-center rounded-lg border px-2.5 text-sm font-medium tabular-nums transition active:scale-[0.97] md:h-11 md:min-w-11 ${focoVisivel} ${
-                  n === meta.pagina
-                    ? 'border-accent bg-accent text-white shadow-sm'
-                    : 'border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50'
-                }`}
-              >
-                {n}
-              </Link>
-            ),
-          )}
-        </div>
-
-        {meta.pagina < meta.ultima ? (
-          <Link href={href({ pagina: String(meta.pagina + 1) })} className={botaoPagina}>
-            Seguinte
-          </Link>
-        ) : (
-          <span className={botaoPaginaOff} aria-disabled="true">
-            Seguinte
-          </span>
-        )}
-      </nav>
-    ) : null;
-
   return (
     <>
       <PageHeader title={op.navio} subtitle={op.empresa} back="/operacoes" />
@@ -568,8 +515,6 @@ export default async function OperacaoPage({
             </div>
           </div>
 
-          {barraPaginas('topo')}
-
           {/* Camiões: uma linha por camião, empilhadas */}
           <ul className="space-y-3">
             {lista.data.map((d) => (
@@ -584,7 +529,58 @@ export default async function OperacaoPage({
             ))}
           </ul>
 
-          {barraPaginas('fim')}
+          {/* Paginação */}
+          {meta.ultima > 1 && (
+            <nav aria-label="Paginação" className="flex flex-wrap items-center justify-center gap-2 pt-4 sm:gap-3">
+              {meta.pagina > 1 ? (
+                <Link href={href({ pagina: String(meta.pagina - 1) })} className={botaoPagina}>
+                  Anterior
+                </Link>
+              ) : (
+                <span className={botaoPaginaOff} aria-disabled="true">
+                  Anterior
+                </span>
+              )}
+
+              {/* Telemóvel: só "x / y". A partir de sm: números. */}
+              <span className="px-2 text-sm font-medium tabular-nums text-slate-600 sm:hidden">
+                {meta.pagina} / {meta.ultima}
+              </span>
+
+              <div className="hidden items-center gap-2 sm:flex sm:gap-3">
+                {paginas(meta.pagina, meta.ultima).map((n, i) =>
+                  n === '...' ? (
+                    <span key={`e${i}`} className="px-1 text-slate-400" aria-hidden="true">
+                      …
+                    </span>
+                  ) : (
+                    <Link
+                      key={n}
+                      href={href({ pagina: n === 1 ? undefined : String(n) })}
+                      aria-current={n === meta.pagina ? 'page' : undefined}
+                      className={`flex h-10 min-w-10 items-center justify-center rounded-lg border px-2.5 text-sm font-medium tabular-nums transition active:scale-[0.97] md:h-11 md:min-w-11 ${focoVisivel} ${
+                        n === meta.pagina
+                          ? 'border-accent bg-accent text-white shadow-sm'
+                          : 'border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50'
+                      }`}
+                    >
+                      {n}
+                    </Link>
+                  ),
+                )}
+              </div>
+
+              {meta.pagina < meta.ultima ? (
+                <Link href={href({ pagina: String(meta.pagina + 1) })} className={botaoPagina}>
+                  Seguinte
+                </Link>
+              ) : (
+                <span className={botaoPaginaOff} aria-disabled="true">
+                  Seguinte
+                </span>
+              )}
+            </nav>
+          )}
         </section>
       </div>
     </>
