@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icon } from './icons';
 import { desligar as desligarPush } from '@/lib/push';
-import { APROVAR, CENTRAL_PEDIDOS, COMBUSTIVEL, DESCARGAS, INTERNOS, LISTA, PEDIR, pode } from '@/lib/permissoes';
+import { APROVAR, CENTRAL_PEDIDOS, COMBUSTIVEL, DESCARGAS, INTERNOS, LISTA, PEDIR, PRESENCAS, pode } from '@/lib/permissoes';
 import { meusInternos } from '@/lib/internosApi';
 
 const GRUPOS = [
@@ -29,6 +29,10 @@ const GRUPOS = [
       { href: '/pedidos-internos/novo', label: 'Novo pedido', icon: 'plus' as const, match: ['/pedidos-internos/novo'], permissao: [INTERNOS], sub: true },
       { href: '/pedidos-internos/pendentes', label: 'Pendentes', icon: 'alert' as const, match: ['/pedidos-internos/pendentes'], permissao: [CENTRAL_PEDIDOS], sub: true },
     ],
+  },
+  {
+    titulo: 'Presenças',
+    itens: [{ href: '/presencas', label: 'Ler cartões de acesso', icon: 'qr' as const, match: ['/presencas'], permissao: [PRESENCAS] }],
   },
   {
     titulo: 'Módulo local',

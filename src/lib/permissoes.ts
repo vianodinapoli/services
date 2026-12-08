@@ -12,6 +12,8 @@ export const APROVAR = 'aprovar-combustivel';
 export const INTERNOS = 'pedidos internos tablet';
 /** Quem trata os pedidos internos na central: abre-os a partir dos avisos. */
 export const CENTRAL_PEDIDOS = 'acesso pedidos';
+/** Ler os cartões de acesso (presenças) no tablet. */
+export const PRESENCAS = 'presencas tablet';
 
 /** null = sessão antiga, sem permissões no cookie: mostra tudo, como antes. */
 export function lerPermissoes(raw?: string): string[] | null {
@@ -44,6 +46,7 @@ const PAGINAS: { caminho: string; quais: string[]; exacto?: boolean }[] = [
   { caminho: '/pedidos-internos/novo', quais: [INTERNOS] },
   { caminho: '/pedidos-internos/pendentes', quais: [CENTRAL_PEDIDOS] },
   { caminho: '/pedidos-internos', quais: [INTERNOS, CENTRAL_PEDIDOS] },
+  { caminho: '/presencas', quais: [PRESENCAS] },
 ];
 
 export function podeAbrir(permissoes: string[] | null, caminho: string): boolean {
@@ -59,5 +62,6 @@ export function paginaInicial(permissoes: string[] | null): string {
   if (pode(permissoes, PEDIR)) return '/pedidos';
   if (pode(permissoes, LISTA)) return '/pedidos/lista';
   if (pode(permissoes, INTERNOS)) return '/pedidos-internos';
+  if (pode(permissoes, PRESENCAS)) return '/presencas';
   return '/sem-acesso';
 }
