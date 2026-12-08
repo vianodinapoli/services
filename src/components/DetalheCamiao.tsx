@@ -265,13 +265,13 @@ export default function DetalheCamiao({
               {/* Atraso, observações e edição: só aparecem se existirem */}
               {(motivoAtraso || obs || editadoPor) && (
                 <section className="space-y-2 border-t border-slate-100 p-5">
-                  {motivoAtraso && (
-                    <p className="text-sm font-semibold text-red-700">Atraso: {motivoAtraso}</p>
-                  )}
                   {obs && (
                     <p className="break-words text-sm text-slate-700">
                       <span className="font-semibold text-slate-900">Obs.:</span> {obs}
                     </p>
+                  )}
+                  {motivoAtraso && (
+                    <p className="text-sm font-semibold text-red-700">Atraso: {motivoAtraso}</p>
                   )}
                   {editadoPor && (
                     <p className="text-xs text-slate-500">
