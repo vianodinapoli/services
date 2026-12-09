@@ -182,11 +182,11 @@ export default function LinhaCamiao({
     : '';
 
   return (
-    <li className="relative overflow-hidden rounded-xl">
+    <li className="relative overflow-hidden rounded-lg">
       {carregado && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 flex items-center rounded-xl bg-emerald-600 px-5 text-base font-bold text-white"
+          className="absolute inset-0 flex items-center rounded-lg bg-emerald-600 px-5 text-base font-bold text-white"
         >
           {ocupado ? 'A registar…' : passou ? 'Solte para confirmar: saiu do porto' : 'Saiu do porto'}
         </div>
@@ -203,13 +203,13 @@ export default function LinhaCamiao({
           transition: arrastando ? 'none' : 'transform 200ms ease',
           touchAction: podeDeslizar ? 'pan-y' : undefined,
         }}
-        className={`relative flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-sm transition-colors hover:border-slate-300 md:flex-nowrap md:gap-4 md:px-4 md:py-2 ${
+        className={`relative flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-slate-200 bg-white px-3 py-3 transition-colors hover:border-slate-300 md:flex-nowrap md:gap-4 md:px-4 md:py-2 ${
           podeDeslizar ? 'select-none' : ''
         } ${ocupado ? 'opacity-70' : ''}`}
       >
         {/* Ícone do camião (+ etiqueta Link/Normal só no telemóvel) */}
         <div className="flex shrink-0 flex-col items-center gap-1">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 md:w-14">{icone}</div>
+          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100 md:w-14">{icone}</div>
           {tipoLabel && (
             <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 md:hidden">
               {tipoLabel}
@@ -301,7 +301,7 @@ export default function LinhaCamiao({
               scroll={false}
               aria-label={`Editar camião ${d.matricula}`}
               title="Editar registo"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-100 md:h-12 md:w-12"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-100 md:h-12 md:w-12"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -322,7 +322,7 @@ export default function LinhaCamiao({
           <DetalheCamiao
             camiao={d}
             href={`/operacoes/${operacaoId}/camioes/${d.id}`}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 active:bg-slate-100 md:h-12 md:w-12"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50 active:bg-slate-100 md:h-12 md:w-12"
             aberto={verDetalhe}
             onAbertoChange={setVerDetalhe}
           />

@@ -26,18 +26,18 @@ const focoVisivel =
   'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-100 focus-visible:border-accent';
 
 const campo =
-  'h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-base text-slate-900 shadow-sm placeholder:text-slate-400 ' +
+  'h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-base text-slate-900 placeholder:text-slate-400 ' +
   `transition-colors hover:border-slate-300 focus:border-accent focus:outline-none focus:ring-4 focus:ring-red-100 md:h-11 md:text-sm`;
 
 const rotuloCampo = 'mb-1 block text-xs font-medium text-slate-500';
 
-const cartao = 'rounded-2xl border border-slate-200 bg-white shadow-sm';
+const cartao = 'rounded-lg border border-slate-200 bg-white';
 
 const botaoEscuro =
   `h-10 shrink-0 rounded-lg bg-accent px-4 text-sm font-semibold text-white transition hover:opacity-90 active:scale-[0.98] md:h-11 md:px-6 ${focoVisivel}`;
 
 const botaoPagina =
-  `flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] md:h-11 md:px-5 ${focoVisivel}`;
+  `flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50 active:scale-[0.98] md:h-11 md:px-5 ${focoVisivel}`;
 
 const botaoPaginaOff =
   'flex h-10 items-center rounded-lg border border-slate-200 bg-slate-100 px-4 text-sm text-slate-300 md:h-11 md:px-5';
@@ -357,8 +357,8 @@ export default async function OperacaoPage({
                   aria-current={ativa ? 'page' : undefined}
                   className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition active:scale-[0.97] md:h-10 md:px-4 md:text-sm ${focoVisivel} ${
                     ativa
-                      ? 'border-accent bg-accent text-white shadow-sm'
-                      : 'border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50'
+                      ? 'border-accent bg-accent text-white'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   {a.rotulo}
@@ -445,7 +445,7 @@ export default async function OperacaoPage({
             {filtrado && (
               <Link
                 href={base}
-                className={`inline-flex h-8 items-center rounded-full border border-slate-200 bg-white px-3 text-xs font-medium text-accent shadow-sm transition hover:bg-slate-50 active:scale-[0.98] md:h-9 md:text-sm ${focoVisivel}`}
+                className={`inline-flex h-8 items-center rounded-full border border-slate-200 bg-white px-3 text-xs font-medium text-accent transition hover:bg-slate-50 active:scale-[0.98] md:h-9 md:text-sm ${focoVisivel}`}
               >
                 Limpar filtros
               </Link>
@@ -462,11 +462,11 @@ export default async function OperacaoPage({
                 : `A mostrar ${de}–${ate} de ${meta.total}`}
             </p>
             <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-slate-700">
-              <span className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 shadow-sm">
+              <span className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5">
                 <IconeCamiao tipo="normal" tamanho={20} />
                 Atrelado normal
               </span>
-              <span className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 shadow-sm">
+              <span className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5">
                 <IconeCamiao tipo="link" tamanho={20} />
                 Atrelado link
               </span>
@@ -518,8 +518,8 @@ export default async function OperacaoPage({
                       aria-current={n === meta.pagina ? 'page' : undefined}
                       className={`flex h-10 min-w-10 items-center justify-center rounded-lg border px-2.5 text-sm font-medium tabular-nums transition active:scale-[0.97] md:h-11 md:min-w-11 ${focoVisivel} ${
                         n === meta.pagina
-                          ? 'border-accent bg-accent text-white shadow-sm'
-                          : 'border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50'
+                          ? 'border-accent bg-accent text-white'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                       }`}
                     >
                       {n}
