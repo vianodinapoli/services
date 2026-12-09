@@ -169,6 +169,12 @@ export default function LinhaCamiao({
   // Tipo de carga (alta/baixa) por baixo do ícone; no telemóvel, mais de 5 letras leva reticências
   const carga = (d.tipo_carga ?? '').trim().toUpperCase();
   const cargaCurta = carga.length > 5 ? `${carga.slice(0, 5)}…` : carga;
+  // Fundo leve conforme a carga: alta = laranja, baixa = azul, outra = cinzento
+  const corCarga = carga.startsWith('ALT')
+    ? 'bg-orange-100 text-orange-800'
+    : carga.startsWith('BAI')
+      ? 'bg-sky-100 text-sky-800'
+      : 'bg-slate-100 text-slate-700';
 
   // Atraso até à balança (calculado no Laravel: nivelAtraso). Carregado ainda não tem atraso.
   const {
@@ -222,7 +228,7 @@ export default function LinhaCamiao({
           {carga && (
             <span
               title={carga}
-              className="max-w-[4.5rem] truncate text-[11px] font-bold uppercase tracking-wide text-slate-800 md:max-w-[7rem]"
+              className={`max-w-[4.5rem] truncate rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide md:max-w-[7rem] ${corCarga}`}
             >
               <span className="md:hidden">{cargaCurta}</span>
               <span className="hidden md:inline">{carga}</span>
