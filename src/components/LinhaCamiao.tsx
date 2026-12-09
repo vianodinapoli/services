@@ -166,6 +166,10 @@ export default function LinhaCamiao({
   // Tipo de atrelado (só mostrado como etiqueta no telemóvel)
   const tipoLabel = d.tipo_atrelado ? (d.tipo_atrelado === 'link' ? 'Link' : 'Normal') : '';
 
+  // Tipo de carga (alta/baixa) por baixo do ícone; no telemóvel, mais de 5 letras leva reticências
+  const carga = (d.tipo_carga ?? '').trim().toUpperCase();
+  const cargaCurta = carga.length > 5 ? `${carga.slice(0, 5)}…` : carga;
+
   // Atraso até à balança (calculado no Laravel: nivelAtraso). Carregado ainda não tem atraso.
   const {
     nivel_atraso: nivel,
@@ -207,12 +211,21 @@ export default function LinhaCamiao({
           podeDeslizar ? 'select-none' : ''
         } ${ocupado ? 'opacity-70' : ''}`}
       >
-        {/* Ícone do camião (+ etiqueta Link/Normal só no telemóvel) */}
+        {/* Ícone do camião (+ etiqueta Link/Normal só no telemóvel e tipo de carga) */}
         <div className="flex shrink-0 flex-col items-center gap-1">
           <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100 md:w-14">{icone}</div>
           {tipoLabel && (
             <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 md:hidden">
               {tipoLabel}
+            </span>
+          )}
+          {carga && (
+            <span
+              title={carga}
+              className="max-w-[4.5rem] truncate text-[11px] font-bold uppercase tracking-wide text-slate-800 md:max-w-[7rem]"
+            >
+              <span className="md:hidden">{cargaCurta}</span>
+              <span className="hidden md:inline">{carga}</span>
             </span>
           )}
         </div>

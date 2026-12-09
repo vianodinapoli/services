@@ -27,6 +27,8 @@ export type Discharge = {
   transportadora: string;
   numero_guia: string;
   tipo_atrelado: 'normal' | 'link' | null;
+  /** Tipo de carga (ex.: ALTA / BAIXA), mostrado por baixo do ícone do camião */
+  tipo_carga?: string | null;
   matricula_atrelado_1?: string | null;
   matricula_atrelado_2?: string | null;
   status: StatusCamiao;
