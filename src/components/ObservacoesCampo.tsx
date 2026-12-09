@@ -15,7 +15,7 @@ export default function ObservacoesCampo({
   erro?: string;
 }) {
   const id = useId();
-  const [valor, setValor] = useState(defaultValue ?? '');
+  const [valor, setValor] = useState((defaultValue ?? '').toUpperCase());
 
   return (
     <div>
@@ -28,7 +28,8 @@ export default function ObservacoesCampo({
         rows={4}
         maxLength={maxLength}
         value={valor}
-        onChange={(e) => setValor(e.target.value)}
+        onChange={(e) => setValor(e.target.value.toUpperCase())}
+        autoCapitalize="characters"
         aria-invalid={!!erro}
         placeholder="Escreva aqui qualquer nota sobre este camião (opcional)"
         className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 hover:border-slate-300 focus:border-accent focus:outline-none focus:ring-4 focus:ring-red-100"

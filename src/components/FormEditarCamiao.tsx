@@ -65,14 +65,14 @@ export default function FormEditarCamiao({
     const f = new FormData(e.currentTarget);
     const txt = (k: string) => String(f.get(k) ?? '').trim();
     const corpo = {
-      matricula: txt('matricula'),
-      motorista: txt('motorista'),
-      transportadora: txt('transportadora'),
-      numero_guia: txt('numero_guia'),
+      matricula: txt('matricula').toUpperCase(),
+      motorista: txt('motorista').toUpperCase(),
+      transportadora: txt('transportadora').toUpperCase(),
+      numero_guia: txt('numero_guia').toUpperCase(),
       tipo_atrelado: txt('tipo_atrelado') || null,
-      matricula_atrelado_1: txt('matricula_atrelado_1') || null,
-      matricula_atrelado_2: tipoAtrelado === 'link' ? txt('matricula_atrelado_2') || null : null,
-      observacoes: txt('observacoes') || null,
+      matricula_atrelado_1: txt('matricula_atrelado_1').toUpperCase() || null,
+      matricula_atrelado_2: tipoAtrelado === 'link' ? txt('matricula_atrelado_2').toUpperCase() || null : null,
+      observacoes: txt('observacoes').toUpperCase() || null,
       ...(txt('data') ? { data: txt('data') } : {}),
       // Só manda as quantidades se o plano veio (sem ele não se sabe o saldo)
       ...(produtos.length
@@ -134,25 +134,25 @@ export default function FormEditarCamiao({
 
         <label className="block">
           <span className={rotulo}>Matrícula</span>
-          <input name="matricula" defaultValue={camiao.matricula} required className={campo} />
+          <input name="matricula" defaultValue={camiao.matricula} required autoCapitalize="characters" className={`${campo} uppercase`} />
           <Erro texto={erros.matricula} />
         </label>
 
         <label className="block">
           <span className={rotulo}>Guia</span>
-          <input name="numero_guia" defaultValue={camiao.numero_guia} required className={campo} />
+          <input name="numero_guia" defaultValue={camiao.numero_guia} required autoCapitalize="characters" className={`${campo} uppercase`} />
           <Erro texto={erros.numero_guia} />
         </label>
 
         <label className="block">
           <span className={rotulo}>Motorista</span>
-          <input name="motorista" defaultValue={camiao.motorista} required className={campo} />
+          <input name="motorista" defaultValue={camiao.motorista} required autoCapitalize="characters" className={`${campo} uppercase`} />
           <Erro texto={erros.motorista} />
         </label>
 
         <label className="block">
           <span className={rotulo}>Transportadora</span>
-          <input name="transportadora" list="transportadoras-editar" defaultValue={camiao.transportadora} required className={campo} />
+          <input name="transportadora" list="transportadoras-editar" defaultValue={camiao.transportadora} required autoCapitalize="characters" className={`${campo} uppercase`} />
           <datalist id="transportadoras-editar">
             {transportadoras.map((t) => (
               <option key={t} value={t} />

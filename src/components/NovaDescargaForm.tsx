@@ -7,7 +7,9 @@ import { fmt, type Operation } from '@/lib/laravel-types';
 import { registarDescarga, listar } from '@/lib/offline';
 import CartaNovaAviso from '@/components/CartaNovaAviso';
 import MatriculaInput from '@/components/MatriculaInput';
+import MotoristaInput from '@/components/MotoristaInput';
 import ObservacoesCampo from '@/components/ObservacoesCampo';
+import { nomesParecidos } from '@/lib/parecidas';
 
 const input =
   'h-14 w-full rounded-lg border border-gray-300 bg-white px-4 text-base focus:border-accent focus:outline-none focus:ring-2 focus:ring-red-200';
@@ -35,6 +37,11 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
   const [motorista, setMotorista] = useState('');
   const [atrelado, setAtrelado] = useState<'' | 'normal' | 'link'>('');
   const [obsKey, setObsKey] = useState(0);
+  const [guia, setGuia] = useState('');
+  const [guiaEstado, setGuiaEstado] = useState<
+    null | { existe: false } | { existe: true; camiao: { matricula: string; navio: string | null; data: string | null } | null }
+  >(null);
+  const [transportadora, setTransportadora] = useState('');
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [aviso, setAviso] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -55,6 +62,44 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
           : null
       : null;
 
+  // Número da guia: pergunta ao servidor, enquanto se escreve, se já está registado
+  useEffect(() => {
+    setGuiaEstado(null);
+    const n = guia.trim();
+    if (n.length < 3) return;
+    const ctl = new AbortController();
+    const t = setTimeout(() => {
+      fetch(`/api/laravel/discharges/verificar-guia?numero=${encodeURIComponent(n)}`, {
+        headers: { Accept: 'application/json' },
+        signal: ctl.signal,
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => j && setGuiaEstado(j))
+        .catch(() => {}); // sem rede: o servidor confirma ao enviar
+    }, 350);
+    return () => {
+      clearTimeout(t);
+      ctl.abort();
+    };
+  }, [guia]);
+
+  // Transportadora: aceita se for igual a uma registada na operação (sem contar maiúsculas/espaços)
+  const norm = (v: string) => v.trim().replace(/\s+/g, ' ').toLowerCase();
+  const registadas = operation.transportadoras;
+  const transpOk = registadas.some((t) => norm(t) === norm(transportadora));
+  const transpNaoRegistada =
+    registadas.length > 0 &&
+    norm(transportadora) !== '' &&
+    !transpOk &&
+    !registadas.some((t) => norm(t).startsWith(norm(transportadora)));
+
+  const sugestoesTransp = transpNaoRegistada ? nomesParecidos(transportadora, registadas) : [];
+
+  function mudarTransportadora(v: string) {
+    const igual = registadas.find((t) => norm(t) === norm(v));
+    setTransportadora(igual ?? v.toUpperCase());
+  }
+
   // Guarda esta página no tablet para abrir sem rede (a cópia vem do que foi carregado com rede)
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
@@ -69,6 +114,8 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
     setMatricula('');
     setMotorista('');
     setAtrelado('');
+    setGuia('');
+    setTransportadora('');
     setObsKey((k) => k + 1);
     setErrors({});
     sig.current?.clear();
@@ -167,33 +214,81 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
             <MatriculaInput
               operationId={operation.id}
               value={matricula}
-              onChange={setMatricula}
+              onChange={(v) => setMatricula(v.toUpperCase())}
               onPick={(s) => {
-                setMatricula(s.matricula);
-                setMotorista(s.nome_completo);
+                setMatricula(s.matricula.toUpperCase());
+                setMotorista(s.nome_completo.toUpperCase());
               }}
               className={input}
             />
           </Field>
           <Field label="Número da guia" error={err('numero_guia')}>
-            <input name="numero_guia" required className={input} />
+            <input
+              name="numero_guia"
+              required
+              value={guia}
+              onChange={(e) => setGuia(e.target.value.toUpperCase())}
+              autoCapitalize="characters"
+              inputMode="numeric"
+              autoComplete="off"
+              className={`${input} ${guiaEstado?.existe ? 'border-red-500 ring-2 ring-red-200' : guiaEstado ? 'border-green-500' : ''}`}
+            />
+            {guiaEstado?.existe && (
+              <span className="mt-1 block rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
+                Guia {guia.trim()} já registada
+                {guiaEstado.camiao &&
+                  ` — ${guiaEstado.camiao.matricula}${guiaEstado.camiao.navio ? ` · ${guiaEstado.camiao.navio}` : ''}${guiaEstado.camiao.data ? ` · ${guiaEstado.camiao.data}` : ''}`}
+              </span>
+            )}
+            {guiaEstado && !guiaEstado.existe && (
+              <span className="mt-1 block text-sm font-semibold text-green-700">✓ Guia livre</span>
+            )}
           </Field>
         </div>
 
         <CartaNovaAviso operationId={operation.id} matricula={matricula} />
 
         <Field label="Motorista" error={err('motorista')}>
-          <input
-            name="motorista"
-            required
-            value={motorista}
-            onChange={(e) => setMotorista(e.target.value)}
-            className={input}
-          />
+          <MotoristaInput value={motorista} onChange={setMotorista} className={input} />
         </Field>
 
         <Field label="Transportadora" error={err('transportadora')}>
-          <input name="transportadora" list="transportadoras" required className={input} />
+          <input
+            name="transportadora"
+            list="transportadoras"
+            required
+            autoComplete="off"
+            autoCapitalize="characters"
+            value={transportadora}
+            onChange={(e) => mudarTransportadora(e.target.value)}
+            className={`${input} ${transpNaoRegistada ? 'border-red-500 ring-2 ring-red-200' : transpOk ? 'border-green-500' : ''}`}
+          />
+          {transpNaoRegistada && (
+            <span className="mt-1 block rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
+              Transportadora não registada - Contactar a central.
+              {sugestoesTransp.length > 0 && (
+                <span className="mt-2 block font-normal text-slate-700">
+                  Queria dizer:
+                  <span className="mt-1 flex flex-wrap gap-2">
+                    {sugestoesTransp.map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setTransportadora(t);
+                        }}
+                        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 active:bg-slate-100"
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </span>
+                </span>
+              )}
+            </span>
+          )}
+          {transpOk && <span className="mt-1 block text-sm font-semibold text-green-700">✓ {transportadora}</span>}
         </Field>
         <datalist id="transportadoras">
           {operation.transportadoras.map((t) => (
