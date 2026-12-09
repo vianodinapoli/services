@@ -369,8 +369,8 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
             <label className="flex items-center justify-between gap-4">
               <span className="text-slate-800">
                 <span className="font-semibold">{it.nome}</span>
-                <span className="block text-xs text-gray-500">
-                  Saldo: {fmt(it.saldo)} {it.unidade_label}
+                <span className={`block text-xs ${it.saldo < 0 ? 'font-semibold text-violet-700' : 'text-gray-500'}`}>
+                  {it.saldo < 0 ? `Já acima do plano: +${fmt(-it.saldo)}` : `Saldo: ${fmt(it.saldo)}`} {it.unidade_label}
                 </span>
               </span>
               <input
@@ -380,6 +380,15 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
                 className={`${input} !w-40 text-right`}
               />
             </label>
+            {(() => {
+              const q = parseFloat(String(qtys[it.id] ?? '').replace(',', '.')) || 0;
+              const mais = q - Math.max(it.saldo, 0);
+              return q > 0 && mais > 0.0005 ? (
+                <p className="mt-1 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-700">
+                  Acima do plano: +{fmt(mais)} {it.unidade_label} de carga a mais. O registo continua normalmente.
+                </p>
+              ) : null;
+            })()}
             {err(`items.${it.id}`) && <p className="mt-1 text-sm text-red-600">{err(`items.${it.id}`)}</p>}
           </div>
         ))}

@@ -1,3 +1,4 @@
+import { BarraPlano, NotaExcesso } from '@/components/BarraPlano';
 import { fmt } from '@/lib/laravel-types';
 
 /** Cores dos produtos, pela ordem do plano (iguais às da central). */
@@ -51,7 +52,8 @@ export function ProdutosDescarga({
         {produtos.map((p, i) => {
           const cor = CORES_PRODUTO[i % CORES_PRODUTO.length];
           const lanc = p.lancado ?? p.porto;
-          const pp = p.plano > 0 ? Math.min(100, (lanc / p.plano) * 100) : 0;
+          const pp = p.plano > 0 ? (lanc / p.plano) * 100 : 0;
+          const mais = p.plano > 0 ? Math.max(0, lanc - p.plano) : 0;
           const saco = p.unidade === 'saco';
           return (
             <div key={p.id} className="rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2.5">
@@ -61,22 +63,16 @@ export function ProdutosDescarga({
                 <span className="shrink-0 text-xs text-slate-400">{saco ? `${fmt(p.kg ?? 0)} kg` : 'granel'}</span>
                 <span className="ml-auto shrink-0 text-xs font-medium tabular-nums text-slate-500">{fmt(pp, 0)}%</span>
               </div>
-              <div
-                className="mt-1.5 h-1 overflow-hidden rounded-full bg-slate-200"
-                role="progressbar"
-                aria-valuenow={Math.round(pp)}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={`Lançado de ${p.nome}`}
-              >
-                <div className="h-full rounded-full" style={{ width: `${lanc > 0 ? Math.max(pp, 2) : 0}%`, background: cor }} />
+              <div className="mt-1.5">
+                <BarraPlano valor={lanc} plano={p.plano} cor={cor} rotulo={`Lançado de ${p.nome}`} />
               </div>
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
                 <Par rotulo="Plano" n={p.plano} />
                 <Par rotulo="Porto" n={p.porto} />
                 <Par rotulo="Conf." n={p.confirmado} cor="text-emerald-700" />
-                <Par rotulo="Falta" n={p.falta} cor={p.falta > 0 ? 'text-red-600' : 'text-emerald-700'} />
+                <Par rotulo="Falta" n={Math.max(0, p.falta)} cor={p.falta > 0 ? 'text-red-600' : 'text-emerald-700'} />
               </div>
+              <NotaExcesso mais={mais} unidade={saco ? 'sacos' : 't'} />
               {saco && (
                 <div className="mt-0.5 flex flex-wrap gap-x-3 text-[11px] tabular-nums text-slate-400">
                   <span>Porto {t1(emT(p, p.porto))}</span>
@@ -90,25 +86,28 @@ export function ProdutosDescarga({
       </div>
 
       <div>
-        <div
-          className="h-1.5 overflow-hidden rounded-full bg-slate-100"
-          role="progressbar"
-          aria-valuenow={Math.round(pct)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label="Progresso da descarga"
-        >
-          <div className="h-full rounded-full bg-gradient-to-r from-blue-700 to-sky-400" style={{ width: `${Math.min(100, pct)}%` }} />
-        </div>
+        <BarraPlano
+          valor={descarregadoT}
+          plano={esperadoT}
+          altura="h-1.5"
+          classeCor="bg-gradient-to-r from-blue-700 to-sky-400"
+          rotulo="Progresso da descarga"
+        />
         <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs">
           <span className="text-slate-600">
             <b className="font-semibold text-slate-900">{t1(descarregadoT)}</b> descarregadas de {t1(esperadoT)}{' '}
             <span className="tabular-nums text-slate-500">({fmt(pct, 1)}%)</span>
           </span>
           <span className={`font-medium ${falta > 0 ? 'text-red-600' : 'text-emerald-700'}`}>
-            {falta > 0 ? `Faltam ${t1(falta)}` : falta < 0 ? `Excesso de ${t1(-falta)}` : 'Quantidade completa'}
+            {falta > 0 ? `Faltam ${t1(falta)}` : 'Quantidade completa'}
           </span>
         </div>
+        {falta < 0 && (
+          <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700">
+            <span aria-hidden="true">＋</span>
+            Carga a mais: +{t1(-falta)} acima do esperado
+          </span>
+        )}
         <p className="mt-0.5 text-[11px] text-slate-400">Toneladas = sacos × kg por saco do BL</p>
         {notaTotal && <div className="mt-1 text-xs text-slate-600">{notaTotal}</div>}
       </div>

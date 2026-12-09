@@ -1,3 +1,4 @@
+import { BarraPlano, NotaExcesso } from '@/components/BarraPlano';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { laravel } from '@/lib/laravel';
@@ -244,7 +245,7 @@ export default async function OperacaoPage({
               <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
             </div>
             <div className="mt-1 truncate text-[10px] tabular-nums text-slate-500 md:text-xs">
-              <span className="hidden md:inline">De {fmt(op.esperado_ton, 1)} t · </span>Faltam {fmt(faltam, 1)} t
+              <span className="hidden md:inline">De {fmt(op.esperado_ton, 1)} t · </span>{op.recebido_ton > op.esperado_ton ? <span className="font-semibold text-violet-700">+{fmt(op.recebido_ton - op.esperado_ton, 1)} t a mais</span> : <>Faltam {fmt(faltam, 1)} t</>}
             </div>
           </div>
 
@@ -276,8 +277,8 @@ export default async function OperacaoPage({
           <Titulo>Plano por produto</Titulo>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:gap-3 xl:grid-cols-3 2xl:grid-cols-4">
             {op.items.map((it) => {
-              const p = it.plano > 0 ? Math.min(100, Math.round((it.registado / it.plano) * 1000) / 10) : 0;
-              const barra = it.registado > 0 ? Math.max(p, 1.5) : 0; // sempre visível quando há registo
+              const p = it.plano > 0 ? Math.round((it.registado / it.plano) * 1000) / 10 : 0;
+              const mais = it.plano > 0 ? Math.max(0, it.registado - it.plano) : 0;
               return (
                 <div key={it.id} className={`${cartao} px-3 py-2 md:p-4`}>
                   <div className="flex items-baseline justify-between gap-2">
@@ -290,19 +291,16 @@ export default async function OperacaoPage({
                       / {fmt(it.plano)} {it.unidade_label}
                     </span>
                   </div>
-                  <div
-                    className="mt-1 h-1 overflow-hidden rounded-full bg-slate-100 md:h-1.5"
-                    role="progressbar"
-                    aria-valuenow={p}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label={`Progresso de ${it.nome}`}
-                  >
-                    <div className="h-full rounded-full bg-accent" style={{ width: `${barra}%` }} />
+                  <div className="mt-1">
+                    <BarraPlano valor={it.registado} plano={it.plano} altura="h-1 md:h-1.5" rotulo={`Progresso de ${it.nome}`} />
                   </div>
-                  <p className="mt-0.5 text-[11px] tabular-nums text-slate-500 md:text-xs">
-                    Saldo: {fmt(it.saldo)} {it.unidade_label}
-                  </p>
+                  {mais > 0 ? (
+                    <NotaExcesso mais={mais} unidade={it.unidade_label} />
+                  ) : (
+                    <p className="mt-0.5 text-[11px] tabular-nums text-slate-500 md:text-xs">
+                      Saldo: {fmt(it.saldo)} {it.unidade_label}
+                    </p>
+                  )}
                 </div>
               );
             })}

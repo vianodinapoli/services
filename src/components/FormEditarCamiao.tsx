@@ -221,8 +221,8 @@ export default function FormEditarCamiao({
                     <label className="flex items-center justify-between gap-4">
                       <span className="text-slate-800">
                         <span className="font-semibold">{p.nome}</span>
-                        <span className="block text-xs text-slate-500">
-                          Disponível: {fmt(saldo)} {p.unidade_label}
+                        <span className={`block text-xs ${saldo < 0 ? 'font-semibold text-violet-700' : 'text-slate-500'}`}>
+                          {saldo < 0 ? `Já acima do plano: +${fmt(-saldo)}` : `Disponível: ${fmt(saldo)}`} {p.unidade_label}
                         </span>
                       </span>
                       <input
@@ -233,6 +233,15 @@ export default function FormEditarCamiao({
                         className={`${campo} !w-36 text-right`}
                       />
                     </label>
+                    {(() => {
+                      const q = parseFloat(String(qtys[p.id] ?? '').replace(',', '.')) || 0;
+                      const mais = q - Math.max(saldo, 0);
+                      return q > 0 && mais > 0.0005 ? (
+                        <p className="mt-1 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-700">
+                          Acima do plano: +{fmt(mais)} {p.unidade_label} de carga a mais. A correcção continua normalmente.
+                        </p>
+                      ) : null;
+                    })()}
                     <Erro texto={erros[`items.${p.id}`]} />
                   </div>
                 );
