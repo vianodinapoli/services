@@ -85,17 +85,17 @@ export default function BalancoConfirmados({
             </>
           }
           kpis={[
-            { rotulo: 'Carregado', valor: r.carregados ?? 0, sub: 'agora no porto', cor: '#ea580c' },
-            { rotulo: 'Em trânsito', valor: r.em_transito ?? 0, sub: ton(r.em_transito_ton) ?? 'agora', cor: '#0891b2' },
-            { rotulo: 'A pesar', valor: r.a_pesar ?? 0, sub: 'agora', cor: '#ca8a04' },
-            { rotulo: 'Confirmados', valor: r.camioes, sub: 'no intervalo', cor: '#15803d' },
+            { rotulo: 'Carregado', valor: r.carregados ?? 0, sub: 'Agora no porto', cor: '#ea580c' },
+            { rotulo: 'Em trânsito', valor: r.em_transito ?? 0, sub: ton(r.em_transito_ton) ?? 'Agora', cor: '#0891b2' },
+            { rotulo: 'A pesar', valor: r.a_pesar ?? 0, sub: 'Agora', cor: '#ca8a04' },
+            { rotulo: 'Confirmados', valor: r.camioes, sub: 'No intervalo', cor: '#15803d' },
             {
               rotulo: 'Alertas',
               valor: semAlertas ? 'OK' : (atrasados ?? 0) + (divergencias ?? 0),
-              sub: semAlertas ? 'sem ocorrências' : `${atrasados ?? 0} atras. · ${divergencias ?? 0} diverg.`,
+              sub: semAlertas ? 'Sem ocorrências' : `Atrasados ${atrasados ?? 0} · Divergências ${divergencias ?? 0}`,
               cor: semAlertas ? '#059669' : '#dc2626',
             },
-            { rotulo: 'Peso líq.', valor: ton(r.toneladas) ?? '—', sub: 'no intervalo', cor: '#ea580c' },
+            { rotulo: 'Peso líq.', valor: ton(r.toneladas) ?? '—', sub: 'No intervalo', cor: '#ea580c' },
           ]}
         />
       </div>

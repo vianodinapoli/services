@@ -1,23 +1,29 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function ModalBalanco({
   fecharHref,
+  onFechar,
   excelHref,
   children,
 }: {
-  fecharHref: string;
+  /** Fecha navegando para este endereço… */
+  fecharHref?: string;
+  /** …ou fecha sem navegar (balanço pedido no próprio tablet) */
+  onFechar?: () => void;
   excelHref?: string;
   children: ReactNode;
 }) {
   const router = useRouter();
-  const fechar = () => router.push(fecharHref, { scroll: false });
+  const fecharRef = useRef<() => void>(() => {});
+  fecharRef.current = () => (onFechar ? onFechar() : fecharHref && router.push(fecharHref, { scroll: false }));
+  const fechar = () => fecharRef.current();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') router.push(fecharHref, { scroll: false });
+      if (e.key === 'Escape') fecharRef.current();
     };
     document.addEventListener('keydown', onKey);
     const antes = document.body.style.overflow;
@@ -26,7 +32,7 @@ export default function ModalBalanco({
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = antes;
     };
-  }, [fecharHref, router]);
+  }, []);
 
   return (
     <div

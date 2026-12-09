@@ -9,13 +9,11 @@ import AtualizarAuto from '@/components/AtualizarAuto';
 import LinhaCamiao from '@/components/LinhaCamiao';
 import FormPesquisaAuto from '@/components/FormPesquisaAuto';
 import { Icon } from '@/components/icons';
-import ModalBalanco from '@/components/ModalBalanco';
-import BalancoConfirmados from '@/components/BalancoConfirmados';
+import PedirBalanco from '@/components/PedirBalanco';
 import {
   fmt,
   type DischargeList,
   type Operation,
-  type RelatorioConfirmados,
 } from '@/lib/laravel-types';
 
 type SP = Record<string, string | undefined>;
@@ -156,23 +154,9 @@ export default async function OperacaoPage({
   });
   api.set('pagina', String(pagina));
 
-  const relatorioPedido = !!(sp.rd && sp.rf);
-  const intervaloInvalido = relatorioPedido && new Date(sp.rf!) < new Date(sp.rd!);
-  let erroRelatorio: string | null = intervaloInvalido
-    ? 'A hora final tem de ser igual ou posterior à hora inicial.'
-    : null;
-
-  const [op, lista, relatorio, podeEditar] = await Promise.all([
+  const [op, lista, podeEditar] = await Promise.all([
     laravel<Operation>(`/operations/${id}`),
     laravel<DischargeList>(`/operations/${id}/discharges?${api.toString()}`),
-    relatorioPedido && !intervaloInvalido
-      ? laravel<RelatorioConfirmados>(
-          `/operations/${id}/reports/confirmed?${new URLSearchParams({ de: sp.rd!, ate: sp.rf! }).toString()}`,
-        ).catch((e: Error) => {
-          erroRelatorio = `Não foi possível gerar o relatório (${e.message}).`;
-          return null;
-        })
-      : Promise.resolve(null),
     souGestor(),
   ]);
 
@@ -214,12 +198,6 @@ export default async function OperacaoPage({
   const de = (meta.pagina - 1) * por + 1;
   const ate = (meta.pagina - 1) * por + lista.data.length;
 
-  // Hora de geração do balanço, sempre em hora de Maputo (o servidor pode estar em UTC).
-  const geradoEm = new Date().toLocaleString('pt-PT', {
-    timeZone: 'Africa/Maputo',
-    dateStyle: 'short',
-    timeStyle: 'short',
-  });
 
   const pendentes = op.pendentes_count > 0;
 
@@ -335,47 +313,14 @@ export default async function OperacaoPage({
         <section className="space-y-4">
           <Titulo>Relatório de confirmados</Titulo>
           <div className={`${cartao} p-3 md:p-5`}>
-            <form
-              method="get"
-              action={base}
-              className="grid grid-cols-2 gap-2 md:gap-4 lg:grid-cols-[1fr_1fr_auto] lg:items-end"
-            >
-              {CHAVES.map((k) => sp[k] && <input key={k} type="hidden" name={k} value={sp[k]} />)}
-              <label className="block">
-                <span className={rotuloCampo}>Desde</span>
-                <input type="datetime-local" name="rd" defaultValue={sp.rd} required className={campo} />
-              </label>
-              <label className="block">
-                <span className={rotuloCampo}>Até</span>
-                <input type="datetime-local" name="rf" defaultValue={sp.rf} required className={campo} />
-              </label>
-              <button className={`${botaoEscuro} col-span-2 lg:col-span-1`}>Ver relatório</button>
-            </form>
-
-            {erroRelatorio && (
-              <p
-                role="alert"
-                className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-              >
-                {erroRelatorio}
-              </p>
-            )}
-
-            {relatorio && (
-              <ModalBalanco
-                fecharHref={href({ rd: undefined, rf: undefined })}
-                excelHref={`/api/laravel/operations/${id}/reports/confirmed?de=${encodeURIComponent(sp.rd!)}&ate=${encodeURIComponent(sp.rf!)}&formato=xlsx`}
-              >
-                <BalancoConfirmados
-                  relatorio={relatorio}
-                  navio={op.navio}
-                  empresa={op.empresa}
-                  de={sp.rd!}
-                  ate={sp.rf!}
-                  geradoEm={geradoEm}
-                />
-              </ModalBalanco>
-            )}
+            <PedirBalanco
+              operacaoId={id}
+              navio={op.navio}
+              empresa={op.empresa}
+              deInicial={sp.rd}
+              ateInicial={sp.rf}
+              classes={{ campo, rotulo: rotuloCampo, botao: botaoEscuro }}
+            />
           </div>
         </section>
 
@@ -431,8 +376,6 @@ export default async function OperacaoPage({
 
           <FormPesquisaAuto action={base} className="space-y-2">
             {sp.st && <input type="hidden" name="st" value={sp.st} />}
-            {sp.rd && <input type="hidden" name="rd" value={sp.rd} />}
-            {sp.rf && <input type="hidden" name="rf" value={sp.rf} />}
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <IconeLupa />
