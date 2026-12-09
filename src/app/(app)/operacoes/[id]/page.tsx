@@ -244,7 +244,7 @@ export default async function OperacaoPage({
               <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
             </div>
             <div className="mt-1 truncate text-[10px] tabular-nums text-slate-500 md:text-xs">
-              <span className="hidden md:inline">de {fmt(op.esperado_ton, 1)} t · </span>faltam {fmt(faltam, 1)} t
+              <span className="hidden md:inline">De {fmt(op.esperado_ton, 1)} t · </span>Faltam {fmt(faltam, 1)} t
             </div>
           </div>
 
@@ -259,14 +259,14 @@ export default async function OperacaoPage({
             <div className={`${numero} text-lg md:text-2xl ${pendentes ? 'text-amber-600' : 'text-slate-900'}`}>
               {op.pendentes_count}
             </div>
-            <div className="truncate text-[10px] text-slate-500 md:text-xs">{pendentes ? 'a aguardar' : 'tudo ok'}</div>
+            <div className="truncate text-[10px] text-slate-500 md:text-xs">{pendentes ? 'A aguardar' : 'Tudo ok'}</div>
           </div>
 
           <div className={`${cartao} px-2.5 py-2 md:p-4`}>
             <div className="truncate text-[10px] font-medium uppercase text-slate-500 md:text-xs md:tracking-wide">Confirmados</div>
             <div className={`${numero} text-lg text-slate-900 md:text-2xl`}>{contagens.confirmed}</div>
             <div className="truncate text-[10px] text-slate-500 md:text-xs">
-              de {contagens.todos} {contagens.todos === 1 ? 'camião' : 'camiões'}
+              De {contagens.todos} {contagens.todos === 1 ? 'camião' : 'camiões'}
             </div>
           </div>
         </div>
