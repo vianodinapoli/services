@@ -4,6 +4,7 @@ import { Discharge } from '@/lib/types';
 import { Balanca } from '@/lib/balanca';
 import { passosPesagem, tempoTransporte, validarPesos } from '@/lib/logic';
 
+import { Icon } from '@/components/icons';
 const API = process.env.NEXT_PUBLIC_API_URL ?? '/api';
 
 export default function WeighModal({ d, onClose, onSaved }: { d: Discharge; onClose: () => void; onSaved: () => void }) {
@@ -28,18 +29,18 @@ export default function WeighModal({ d, onClose, onSaved }: { d: Discharge; onCl
   async function ler(campo: 'bruto' | 'tara') {
     setLendo(campo);
     try {
-      const peso = await Balanca.lerPeso({ baudRate: baud, parity, onStatus: (t) => setMsg({ t: '⏳ ' + t }) });
+      const peso = await Balanca.lerPeso({ baudRate: baud, parity, onStatus: (t) => setMsg({ t }) });
       (campo === 'bruto' ? setBruto : setTara)(peso.toFixed(2));
-      setMsg({ t: `✓ Peso ${campo === 'tara' ? 'vazio' : 'cheio'} lido: ${peso.toFixed(2)} kg`, ok: true });
+      setMsg({ t: `Peso ${campo === 'tara' ? 'vazio' : 'cheio'} lido: ${peso.toFixed(2)} kg`, ok: true });
     } catch (e: any) {
-      setMsg({ t: '✗ ' + e.message, ok: false });
+      setMsg({ t: e.message, ok: false });
     } finally { setLendo(null); }
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const erro = validarPesos(bruto, tara);
-    if (erro) return setMsg({ t: '✗ ' + erro, ok: false });
+    if (erro) return setMsg({ t: erro, ok: false });
     setSaving(true);
     try {
       const r = await fetch(`${API}/discharges/${d.id}/confirm`, {
@@ -57,7 +58,7 @@ export default function WeighModal({ d, onClose, onSaved }: { d: Discharge; onCl
       }
       onSaved();
     } catch (err: any) {
-      setMsg({ t: '✗ ' + err.message, ok: false });
+      setMsg({ t: err.message, ok: false });
       setSaving(false);
     }
   }
@@ -72,7 +73,7 @@ export default function WeighModal({ d, onClose, onSaved }: { d: Discharge; onCl
             className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-2xl">
         <div className="flex items-center justify-between bg-emerald-600 px-5 py-3 text-white">
           <h2 className="text-sm font-bold">Confirmação na balança</h2>
-          <button type="button" onClick={onClose} aria-label="Fechar">✕</button>
+          <button type="button" onClick={onClose} aria-label="Fechar"><Icon name="close" className="h-4 w-4" /></button>
         </div>
 
         <div className="space-y-3 p-5">
@@ -89,7 +90,7 @@ export default function WeighModal({ d, onClose, onSaved }: { d: Discharge; onCl
               {[['Cheio (bruto)', p.b], ['Vazio (tara)', p.t]].map(([n, ok]) => (
                 <span key={n as string} className="rounded-full border px-3 py-0.5"
                       style={ok ? { background: '#e6f4ec', color: '#198754', borderColor: '#b7dfc7' } : { color: '#64748b' }}>
-                  {ok ? '✓ ' : '○ '}{n}
+                  <Icon name={ok ? 'check' : 'circle'} className="mr-1 inline h-3 w-3 align-[-2px]" />{n}
                 </span>
               ))}
             </div>
@@ -137,7 +138,7 @@ export default function WeighModal({ d, onClose, onSaved }: { d: Discharge; onCl
             </div>
           </div>
 
-          {msg && <div className="text-xs" style={{ color: msg.ok === undefined ? '#64748b' : msg.ok ? '#198754' : '#dc3545' }}>{msg.t}</div>}
+          {msg && <div className="flex items-center gap-1 text-xs" style={{ color: msg.ok === undefined ? '#64748b' : msg.ok ? '#198754' : '#dc3545' }}><Icon name={msg.ok === undefined ? 'clock' : msg.ok ? 'check' : 'close'} className="h-3 w-3" />{msg.t}</div>}
 
           <div>
             <label className={lbl}>Quantidade confirmada por produto</label>
@@ -157,7 +158,7 @@ export default function WeighModal({ d, onClose, onSaved }: { d: Discharge; onCl
                 );
               })}
             </div>
-            {divergencia && <p className="mt-1 text-xs text-red-600">⚠ Divergência detectada!</p>}
+            {divergencia && <p className="mt-1 text-xs text-red-600"><Icon name="alert" className="mr-1 inline h-3 w-3 align-[-2px]" />Divergência detectada!</p>}
           </div>
 
           <details className="text-xs text-slate-500">

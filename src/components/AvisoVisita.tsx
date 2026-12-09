@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
+import { Icon } from '@/components/icons';
 const CHAVE = 'visita-avisado';
 
 /**
@@ -44,10 +45,10 @@ export default function AvisoVisita({ visita }: { visita: boolean }) {
             <h2 id="visita-titulo" className="font-display text-xl font-extrabold text-slate-900">Conta de visita</h2>
             <p className="mt-2 text-sm text-slate-600">Esta conta serve para acompanhar o trabalho, sem alterar nada.</p>
             <ul className="mt-4 space-y-2.5 text-sm">
-              <li className="flex gap-2.5"><span className="mt-0.5 font-bold text-emerald-600">✓</span><span>Pode ver as páginas que lhe foram atribuídas no menu.</span></li>
-              <li className="flex gap-2.5"><span className="mt-0.5 font-bold text-emerald-600">✓</span><span>Pode consultar registos, listas e relatórios.</span></li>
-              <li className="flex gap-2.5"><span className="mt-0.5 font-bold text-red-600">✗</span><span>Não pode criar, editar nem apagar nada.</span></li>
-              <li className="flex gap-2.5"><span className="mt-0.5 font-bold text-red-600">✗</span><span>Por isso, os formulários e os botões de registar, editar e apagar não aparecem. No lugar dos formulários verá uma nota.</span></li>
+              <li className="flex gap-2.5"><span className="mt-0.5 text-emerald-600"><Icon name="check" className="h-4 w-4" /></span><span>Pode ver as páginas que lhe foram atribuídas no menu.</span></li>
+              <li className="flex gap-2.5"><span className="mt-0.5 text-emerald-600"><Icon name="check" className="h-4 w-4" /></span><span>Pode consultar registos, listas e relatórios.</span></li>
+              <li className="flex gap-2.5"><span className="mt-0.5 text-red-600"><Icon name="close" className="h-4 w-4" /></span><span>Não pode criar, editar nem apagar nada.</span></li>
+              <li className="flex gap-2.5"><span className="mt-0.5 text-red-600"><Icon name="close" className="h-4 w-4" /></span><span>Por isso, os formulários e os botões de registar, editar e apagar não aparecem. No lugar dos formulários verá uma nota.</span></li>
             </ul>
             <p className="mt-4 text-xs text-slate-500">Para ter mais acesso, fale com o administrador do sistema.</p>
             <button type="button" onClick={fechar} autoFocus className="mt-6 h-12 w-full rounded-xl bg-slate-900 text-base font-bold text-white active:scale-[0.99]">Entendi</button>

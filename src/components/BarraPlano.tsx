@@ -1,5 +1,6 @@
 import { fmt } from '@/lib/laravel-types';
 
+import { Icon } from '@/components/icons';
 const RISCAS_EXCESSO = 'repeating-linear-gradient(135deg,#7c3aed 0 5px,#a78bfa 5px 10px)';
 
 /**
@@ -54,7 +55,7 @@ export function NotaExcesso({ mais, unidade, texto = 'acima do plano' }: { mais:
   if (!(mais > 0)) return null;
   return (
     <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700">
-      <span aria-hidden="true">＋</span>
+      <Icon name="plus" className="h-3 w-3" />
       Carga a mais: +{fmt(mais)} {unidade} {texto}
     </span>
   );

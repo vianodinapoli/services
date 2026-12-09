@@ -9,6 +9,7 @@ import {
 } from '@/lib/logic';
 import WeighModal from './WeighModal';
 
+import { Icon } from '@/components/icons';
 const API = process.env.NEXT_PUBLIC_API_URL ?? '/api';
 const PAGE = 15;
 
@@ -107,7 +108,7 @@ export default function OperationView({ operation: op, discharges }: { operation
             {op.transportadoras.map((t) => (
               <span key={t.nome} title={t.extra ? 'Fora da lista prevista (acrescentada ao lançar um camião)' : undefined}
                     className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${t.extra ? 'border-orange-500 bg-orange-500 text-white' : 'border-indigo-200 bg-indigo-50 text-indigo-700'}`}>
-                {t.extra && '⚠ '}{t.nome}
+                {t.extra && <Icon name="alert" className="mr-1 inline h-3 w-3 align-[-2px]" />}{t.nome}
               </span>
             ))}
           </div>
@@ -205,7 +206,7 @@ export default function OperationView({ operation: op, discharges }: { operation
           <div className="mt-2 flex flex-wrap gap-1.5">
             {tags.map(([k, t]) => (
               <span key={k} className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] text-blue-700">
-                {t} <button onClick={() => remover(k)} className="opacity-60 hover:opacity-100">✕</button>
+                {t} <button onClick={() => remover(k)} className="opacity-60 hover:opacity-100" aria-label="Remover"><Icon name="close" className="h-3 w-3" /></button>
               </span>
             ))}
           </div>
@@ -232,17 +233,17 @@ export default function OperationView({ operation: op, discharges }: { operation
                   <td className="px-2.5 py-1.5">
                     <div className="font-semibold text-slate-800">{d.motorista}</div>
                     <span className="rounded bg-slate-800 px-1.5 text-[10px] font-semibold tracking-wider text-white">{d.matricula}</span>
-                    {d.assinado && <span title="Assinado pelo motorista" className="ml-1 text-[10px] text-green-700">✎</span>}
+                    {d.assinado && <span title="Assinado pelo motorista" className="ml-1 inline-flex text-green-700"><Icon name="pencil" className="h-3 w-3" /></span>}
                     {d.tipoAtrelado && (
                       <span title={d.atreladoInconsistente ? 'Não bate com o nº de sacos' : `Atrelado ${d.tipoAtrelado}`}
                             className={`ml-1 rounded px-1.5 text-[9px] font-bold ${d.tipoAtrelado === 'link' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-700'}`}>
-                        {d.tipoAtrelado.toUpperCase()}{d.atreladoInconsistente && ' ⚠'}
+                        {d.tipoAtrelado.toUpperCase()}{d.atreladoInconsistente && <Icon name="alert" className="ml-0.5 inline h-2.5 w-2.5 align-[-1px]" />}
                       </span>
                     )}
                   </td>
                   <td className="px-2.5 py-1.5 text-xs text-slate-500">
                     {d.transportadora}
-                    {fora && <div><span className="rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-semibold text-white" title="Transportadora fora da lista prevista da operação">⚠ Fora da lista</span></div>}
+                    {fora && <div><span className="rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-semibold text-white" title="Transportadora fora da lista prevista da operação"><Icon name="alert" className="mr-0.5 inline h-2.5 w-2.5 align-[-1px]" />Fora da lista</span></div>}
                   </td>
                   <td className="px-2.5 py-1.5">
                     <div className="flex flex-wrap items-center gap-1">
@@ -256,7 +257,7 @@ export default function OperationView({ operation: op, discharges }: { operation
                         );
                       })}
                       {d.totalSacos > 0 && <span className="rounded bg-slate-100 px-1 text-[10px] text-slate-400">{d.totalSacos}</span>}
-                      {d.hasDivergence && <span className="rounded border border-amber-400 bg-amber-100 px-1 text-[10px] font-semibold text-amber-800">⚠ {d.sacosConfirmados}</span>}
+                      {d.hasDivergence && <span className="rounded border border-amber-400 bg-amber-100 px-1 text-[10px] font-semibold text-amber-800"><Icon name="alert" className="mr-0.5 inline h-3 w-3 align-[-2px]" />{d.sacosConfirmados}</span>}
                     </div>
                   </td>
                   <td className="px-2.5 py-1.5 text-center">
@@ -271,7 +272,7 @@ export default function OperationView({ operation: op, discharges }: { operation
                             className={nivel === 'warn' ? 'font-bold text-amber-700' : nivel === 'danger' ? 'font-bold text-red-700' : ''}>
                         <span className={`mr-1.5 inline-block h-2.5 w-2.5 rounded-full align-middle ${dotSla[nivel]}`} />{min}m
                       </span>
-                    ) : d.tempoTransporte ? `🕒 ${d.tempoTransporte}m` : '—'}
+                    ) : d.tempoTransporte ? <span className="inline-flex items-center gap-1"><Icon name="clock" className="h-3 w-3" />{d.tempoTransporte}m</span> : '—'}
                   </td>
                   <td className="px-2.5 py-1.5 text-center">
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${badge[d.status]}`}>{d.statusLabel}</span>
@@ -286,12 +287,12 @@ export default function OperationView({ operation: op, discharges }: { operation
                       )}
                       {['weighing', 'confirmed'].includes(d.status) && (
                         <a href={`/discharges/${d.id}/ticket`} target="_blank" title={d.status === 'confirmed' ? 'Ticket' : 'Ticket provisório'}
-                           className="rounded border px-2 text-xs">🧾</a>
+                           className="rounded border px-2 text-xs"><Icon name="receipt" className="h-3.5 w-3.5" /></a>
                       )}
-                      <Link href={`/discharges/${d.id}`} title="Ver" className="rounded border px-2 text-xs text-blue-600">👁</Link>
+                      <Link href={`/discharges/${d.id}`} title="Ver" className="rounded border px-2 text-xs text-blue-600"><Icon name="eye" className="h-3.5 w-3.5" /></Link>
                       {!op.archived && (<>
-                        <Link data-grava href={`/discharges/${d.id}/edit`} title="Editar" className="rounded border px-2 text-xs text-amber-600">✎</Link>
-                        <button data-grava onClick={() => apagar(d)} title="Eliminar" className="rounded border px-2 text-xs text-red-600">🗑</button>
+                        <Link data-grava href={`/discharges/${d.id}/edit`} title="Editar" className="rounded border px-2 text-xs text-amber-600"><Icon name="pencil" className="h-3.5 w-3.5" /></Link>
+                        <button data-grava onClick={() => apagar(d)} title="Eliminar" className="rounded border px-2 text-xs text-red-600"><Icon name="trash" className="h-3.5 w-3.5" /></button>
                       </>)}
                     </div>
                   </td>

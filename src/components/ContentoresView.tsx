@@ -8,6 +8,7 @@ import {
 import type { Contentor, ContentoresData } from '@/lib/types';
 import { fmt1, fmtData } from '@/lib/logic';
 
+import { Icon } from '@/components/icons';
 const API = process.env.NEXT_PUBLIC_API_URL ?? '/api';
 const CORES = ['#1e293b', '#c60a1a', '#187fc4', '#7ed953', '#f59e0b', '#8b3ecf', '#342cc9', '#707070'];
 const BADGE: Record<string, string> = {
@@ -192,8 +193,8 @@ export default function ContentoresView({ data }: { data: ContentoresData }) {
                       )}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2 text-right">
-                      <button data-grava title="Editar" onClick={() => { setErros([]); setModal({ id: c.id, form: doContentor(c) }); }} className="mr-1 rounded-md border px-2 py-1 text-xs text-slate-500 hover:bg-slate-50">✎</button>
-                      <button data-grava title="Apagar" onClick={() => apagar(c)} className="rounded-md border px-2 py-1 text-xs text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600">🗑</button>
+                      <button data-grava title="Editar" onClick={() => { setErros([]); setModal({ id: c.id, form: doContentor(c) }); }} className="mr-1 rounded-md border px-2 py-1 text-xs text-slate-500 hover:bg-slate-50"><Icon name="pencil" className="h-3.5 w-3.5" /></button>
+                      <button data-grava title="Apagar" onClick={() => apagar(c)} className="rounded-md border px-2 py-1 text-xs text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600"><Icon name="trash" className="h-3.5 w-3.5" /></button>
                     </td>
                   </tr>
                 );
@@ -220,7 +221,7 @@ export default function ContentoresView({ data }: { data: ContentoresData }) {
                 <div className="text-sm font-bold text-slate-700">{modal.id ? 'Editar contentor' : 'Novo contentor'}</div>
                 <div className="text-xs text-slate-400">Número segundo a norma ISO 6346 (4 letras + 7 dígitos)</div>
               </div>
-              <button type="button" onClick={() => setModal(null)} aria-label="Fechar">✕</button>
+              <button type="button" onClick={() => setModal(null)} aria-label="Fechar"><Icon name="close" className="h-4 w-4" /></button>
             </div>
 
             <div className="space-y-4 p-5">

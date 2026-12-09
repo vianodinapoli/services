@@ -12,6 +12,7 @@ import {
 import { sessaoExpirada } from '@/lib/pedidosUi';
 import type { PedidoInterno } from '@/types/internos';
 
+import { Icon } from '@/components/icons';
 const VAZIO: Record<GrupoInterno, string> = {
   pendentes: 'Não há pedidos pendentes.',
   andamento: 'Não há pedidos em andamento.',
@@ -135,7 +136,7 @@ export default function PedidosDeTodos() {
                     <button type="button" disabled={!(textos[p.id] ?? '').trim() || aGuardar !== null} onClick={() => justificar(p.id)}
                       className="h-11 shrink-0 rounded-lg bg-gray-900 px-4 text-sm font-bold text-white disabled:opacity-40">{aGuardar === p.id ? '...' : 'Guardar'}</button>
                     <button type="button" aria-label="Fechar" onClick={() => setAberto(null)}
-                      className="flex h-11 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 active:bg-gray-100">✕</button>
+                      className="flex h-11 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 active:bg-gray-100"><Icon name="close" className="h-4 w-4" /></button>
                   </div>}
                 </>
               )}

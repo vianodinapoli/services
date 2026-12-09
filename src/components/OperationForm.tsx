@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Operation } from '@/lib/types';
 
+import { Icon } from '@/components/icons';
 type Linha = { id?: number; nome: string; quantidade: string; unidade: 'saco' | 'tonelada'; pesoUnitarioKg: string };
 const API = '/api';
 
@@ -75,7 +76,7 @@ export default function OperationForm({ operation }: { operation?: Operation }) 
               <div className="col-span-2"><label className={lbl}>Unidade</label>
                 <select className={inp} value={l.unidade} onChange={(e) => setL(i, 'unidade', e.target.value)}><option value="saco">Sacos</option><option value="tonelada">Toneladas</option></select></div>
               <div className="col-span-2"><label className={lbl}>kg/saco</label><input type="number" min="0" step="any" disabled={l.unidade !== 'saco'} className={inp + ' disabled:bg-slate-100'} value={l.pesoUnitarioKg} onChange={(e) => setL(i, 'pesoUnitarioKg', e.target.value)} /></div>
-              <div className="col-span-1"><button type="button" disabled={linhas.length === 1} onClick={() => setLinhas(linhas.filter((_, j) => j !== i))} className="rounded border px-2 py-1.5 text-xs text-red-600 disabled:opacity-30" title="Remover">✕</button></div>
+              <div className="col-span-1"><button type="button" disabled={linhas.length === 1} onClick={() => setLinhas(linhas.filter((_, j) => j !== i))} className="rounded border px-2 py-1.5 text-xs text-red-600 disabled:opacity-30" title="Remover"><Icon name="close" className="h-3.5 w-3.5" /></button></div>
             </div>
           ))}
         </div>

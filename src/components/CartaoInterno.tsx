@@ -73,8 +73,8 @@ export default function CartaoInterno({ p, mostrarQuem = false, extra, children 
               <div className="bg-red-400" style={{ width: `${(recusados / total) * 100}%` }} />
             </div>
             <p className="shrink-0 text-xs text-gray-500">
-              <span className="text-emerald-700">{comprados}✓</span>
-              {recusados > 0 && <span className="text-red-600"> · {recusados}✗</span>}
+              <span className="inline-flex items-center text-emerald-700">{comprados}<Icon name="check" className="h-3 w-3" /></span>
+              {recusados > 0 && <span className="inline-flex items-center text-red-600">&nbsp;· {recusados}<Icon name="close" className="h-3 w-3" /></span>}
               {tratados < total && <span> · {total - tratados} por tratar</span>}
             </p>
           </div>

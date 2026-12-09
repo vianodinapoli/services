@@ -1,6 +1,7 @@
 import { BarraPlano, NotaExcesso } from '@/components/BarraPlano';
 import { fmt } from '@/lib/laravel-types';
 
+import { Icon } from '@/components/icons';
 /** Cores dos produtos, pela ordem do plano (iguais às da central). */
 export const CORES_PRODUTO = ['#1d4ed8', '#dc2626', '#059669', '#d97706', '#7c3aed', '#0891b2'];
 
@@ -104,7 +105,7 @@ export function ProdutosDescarga({
         </div>
         {falta < 0 && (
           <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700">
-            <span aria-hidden="true">＋</span>
+            <Icon name="plus" className="h-3 w-3" />
             Carga a mais: +{t1(-falta)} acima do esperado
           </span>
         )}

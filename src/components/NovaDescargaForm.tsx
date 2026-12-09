@@ -11,6 +11,7 @@ import MotoristaInput from '@/components/MotoristaInput';
 import ObservacoesCampo from '@/components/ObservacoesCampo';
 import { nomesParecidos } from '@/lib/parecidas';
 
+import { Icon } from '@/components/icons';
 const input =
   'h-14 w-full rounded-lg border border-gray-300 bg-white px-4 text-base focus:border-accent focus:outline-none focus:ring-2 focus:ring-red-200';
 /** Atrelado normal leva até 24 sacos (Discharge::LIMITE_ATRELADO_NORMAL no Laravel). */
@@ -241,7 +242,7 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
               </span>
             )}
             {guiaEstado && !guiaEstado.existe && (
-              <span className="mt-1 block text-sm font-semibold text-green-700">✓ Guia livre</span>
+              <span className="mt-1 block text-sm font-semibold text-green-700"><Icon name="check" className="mr-1 inline h-4 w-4 align-[-3px]" />Guia livre</span>
             )}
           </Field>
         </div>
@@ -288,7 +289,7 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
               )}
             </span>
           )}
-          {transpOk && <span className="mt-1 block text-sm font-semibold text-green-700">✓ {transportadora}</span>}
+          {transpOk && <span className="mt-1 block text-sm font-semibold text-green-700"><Icon name="check" className="mr-1 inline h-4 w-4 align-[-3px]" />{transportadora}</span>}
         </Field>
         <datalist id="transportadoras">
           {operation.transportadoras.map((t) => (

@@ -67,7 +67,7 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
     setAberto(false);
     try { setRecolhida(localStorage.getItem('sb-collapsed') === '1'); } catch {}
   }, [pathname]);
-  // Telemóvel: ao abrir a app o menu não abre; o botão ☰ pulsa e um balão diz que o menu está ali
+  // Telemóvel: ao abrir a app o menu não abre; o botão do menu pulsa e um balão diz que o menu está ali
   const [dica, setDica] = useState(false);
   useEffect(() => {
     if (menuJaAbriu) return;

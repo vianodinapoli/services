@@ -10,6 +10,7 @@ import type { PedidoCombustivel } from '@/types/pedidos';
 import { acharEquipamento, leituraDoTipo, TIPOS_EQUIPAMENTO } from '@/lib/equipamentos';
 import type { Equipamento, FuelFiltros, LeituraSaida, MovimentoCombustivel, ResumoCombustivel, Tanque, TipoEquipamento } from '@/types/fuel';
 
+import { Icon } from '@/components/icons';
 // Data local (não UTC): em Maputo (UTC+2), toISOString() devolveria o dia anterior entre 00:00 e 02:00.
 function hojeISO(): string {
   const d = new Date();
@@ -386,8 +387,8 @@ export default function CombustivelPage() {
       {erro && (
         <div className="flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
           <span>{erro}</span>
-          <button type="button" onClick={() => setErro(null)} className="shrink-0 font-semibold">
-            ✕
+          <button type="button" onClick={() => setErro(null)} className="shrink-0 font-semibold" aria-label="Fechar">
+            <Icon name="close" className="h-4 w-4" />
           </button>
         </div>
       )}
