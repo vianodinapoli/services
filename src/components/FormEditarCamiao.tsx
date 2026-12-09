@@ -4,6 +4,7 @@ import { useState, useTransition, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ObservacoesCampo from '@/components/ObservacoesCampo';
+import MotoristaInput from '@/components/MotoristaInput';
 import type { Item } from '@/lib/laravel-types';
 
 export type DadosCamiao = {
@@ -50,6 +51,7 @@ export default function FormEditarCamiao({
   );
   const router = useRouter();
   const [, iniciar] = useTransition();
+  const [motorista, setMotorista] = useState((camiao.motorista ?? '').toUpperCase());
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [erros, setErros] = useState<Record<string, string>>({});
@@ -146,7 +148,7 @@ export default function FormEditarCamiao({
 
         <label className="block">
           <span className={rotulo}>Motorista</span>
-          <input name="motorista" defaultValue={camiao.motorista} required autoCapitalize="characters" className={`${campo} uppercase`} />
+          <MotoristaInput value={motorista} onChange={setMotorista} className={`${campo} uppercase`} />
           <Erro texto={erros.motorista} />
         </label>
 
