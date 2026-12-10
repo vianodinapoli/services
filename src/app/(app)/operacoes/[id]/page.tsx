@@ -336,7 +336,17 @@ export default async function OperacaoPage({
                 <div key={it.id} className={`${cartao} px-3 py-2 md:p-4`}>
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="truncate text-sm font-semibold text-slate-900">{it.nome}</span>
-                    <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-500">{p}%</span>
+                    <span className="shrink-0 text-right tabular-nums leading-tight">
+                      <span className="block text-xs font-semibold text-slate-500">{p}%</span>
+                      {it.unidade === 'saco' && it.peso_unitario_kg > 0 ? (
+                        <span
+                          className="block text-[11px] font-medium text-slate-400 md:text-xs"
+                          title={`${fmt(it.registado)} sacos × ${fmt(it.peso_unitario_kg)} kg`}
+                        >
+                          {fmt((it.registado * it.peso_unitario_kg) / 1000, 1)} t
+                        </span>
+                      ) : null}
+                    </span>
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1 tabular-nums">
                     <span className="text-base font-bold tracking-tight text-slate-900 md:text-lg">{fmt(it.registado)}</span>
