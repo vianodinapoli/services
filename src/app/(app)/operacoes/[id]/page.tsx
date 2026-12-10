@@ -182,6 +182,12 @@ export default async function OperacaoPage({
 
   const pct = op.esperado_ton > 0 ? Math.min(100, Math.round((op.recebido_ton / op.esperado_ton) * 1000) / 10) : 0;
   const faltam = Math.max(0, op.esperado_ton - op.recebido_ton);
+  // Descarregadas no porto: o que foi registado nos camiões (sacos × kg por saco do BL; granel em toneladas)
+  const portoTon = op.items.reduce(
+    (t, it) => t + (it.unidade === 'saco' ? (it.registado * (it.peso_unitario_kg || 0)) / 1000 : it.registado),
+    0,
+  );
+  const pctPorto = op.esperado_ton > 0 ? Math.min(100, Math.round((portoTon / op.esperado_ton) * 1000) / 10) : 0;
   const { meta, contagens } = lista;
   const filtrosAvancados = !!(sp.tr || sp.at || sp.de || sp.ate);
   const filtrado = !!(sp.q || sp.st || filtrosAvancados);
@@ -225,7 +231,7 @@ export default async function OperacaoPage({
 
       <div className="mx-auto w-full max-w-[1600px] space-y-6 px-3 pb-28 pt-4 md:space-y-8 md:px-8 md:pt-6 xl:px-10">
         {/* Resumo */}
-        <div className="grid grid-cols-3 gap-2 md:gap-3">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
           <div className={`${cartao} px-2.5 py-2 md:p-4`}>
             <div className="flex items-baseline justify-between gap-2">
               <div className="text-[10px] font-medium uppercase text-slate-500 md:text-xs md:tracking-wide">Recebido</div>
@@ -246,6 +252,29 @@ export default async function OperacaoPage({
             </div>
             <div className="mt-1 truncate text-[10px] tabular-nums text-slate-500 md:text-xs">
               <span className="hidden md:inline">De {fmt(op.esperado_ton, 1)} t · </span>{op.recebido_ton > op.esperado_ton ? <span className="font-semibold text-violet-700">+{fmt(op.recebido_ton - op.esperado_ton, 1)} t a mais</span> : <>Faltam {fmt(faltam, 1)} t</>}
+            </div>
+          </div>
+
+          <div className={`${cartao} px-2.5 py-2 md:p-4`}>
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="truncate text-[10px] font-medium uppercase text-slate-500 md:text-xs md:tracking-wide">No porto</div>
+              <span className="text-[10px] font-semibold tabular-nums text-slate-500 md:text-xs">
+                {pctPorto}%
+              </span>
+            </div>
+            <div className={`${numero} text-lg text-slate-900 md:text-2xl`}>{fmt(portoTon, 1)} t</div>
+            <div
+              className="mt-1 h-1 overflow-hidden rounded-full bg-slate-100 md:h-1.5"
+              role="progressbar"
+              aria-valuenow={pctPorto}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Descarregado no porto"
+            >
+              <div className="h-full rounded-full bg-sky-500 transition-all" style={{ width: `${pctPorto}%` }} />
+            </div>
+            <div className="mt-1 truncate text-[10px] tabular-nums text-slate-500 md:text-xs">
+              Sacos × kg do BL{portoTon > op.recebido_ton ? <> · {fmt(portoTon - op.recebido_ton, 1)} t por pesar</> : null}
             </div>
           </div>
 
