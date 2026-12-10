@@ -230,6 +230,30 @@ export default async function OperacaoPage({
       </Link>
 
       <div className="mx-auto w-full max-w-[1600px] space-y-6 px-3 pb-28 pt-4 md:space-y-8 md:px-8 md:pt-6 xl:px-10">
+        {/* Conferência (marcada na central): azul enquanto se confere, verde quando fica conferida */}
+        {op.conferencia?.estado === 'em_curso' && (
+          <div role="status" className="flex items-center gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-blue-800">
+            <Icon name="clipboard" className="h-6 w-6" />
+            <div className="min-w-0">
+              <div className="text-sm font-bold">Em conferência</div>
+              <div className="text-xs text-blue-700">
+                A descarga terminou e os números estão a ser conferidos na central{op.conferencia.em ? ` (desde ${op.conferencia.em})` : ''}.
+              </div>
+            </div>
+          </div>
+        )}
+        {op.conferencia?.estado === 'concluida' && (
+          <div role="status" className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800">
+            <Icon name="check" className="h-6 w-6" />
+            <div className="min-w-0">
+              <div className="text-sm font-bold">Conferida</div>
+              <div className="text-xs text-emerald-700">
+                Os números desta descarga foram conferidos na central{op.conferencia.em ? ` em ${op.conferencia.em}` : ''}.
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Resumo */}
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
           <div className={`${cartao} px-2.5 py-2 md:p-4`}>

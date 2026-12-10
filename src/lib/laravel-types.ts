@@ -46,6 +46,8 @@ export type Operation = {
   factura: string | null;
   data_chegada: string | null;
   status: string;
+  /** Conferência no fim da descarga (marcada na central). */
+  conferencia?: { estado: 'em_curso' | 'concluida'; em: string | null } | null;
   esperado_ton: number;
   recebido_ton: number;
   camioes_count: number;
