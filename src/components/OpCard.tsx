@@ -27,8 +27,10 @@ export default function OpCard({ op }: { op: Operation }) {
   const tempo = min === null ? '' : `${Math.floor(min / 60)}h${String(min % 60).padStart(2, '0')}`;
   const pct = op.esperado_ton > 0 ? Math.min(100, Math.round((op.recebido_ton / op.esperado_ton) * 1000) / 10) : 0;
 
+  const emConferencia = op.conferencia?.estado === 'em_curso';
   const borda =
-    nivel === 'danger' ? 'border-2 border-red-600 bg-red-50'
+    emConferencia ? 'border-2 border-blue-500 bg-blue-50/40 overflow-hidden'
+    : nivel === 'danger' ? 'border-2 border-red-600 bg-red-50'
     : nivel === 'warn' ? 'border-2 border-amber-500 bg-amber-50'
     : 'border border-[#e9ecef] bg-white';
 
@@ -71,6 +73,20 @@ export default function OpCard({ op }: { op: Operation }) {
 
   const conteudo = (
     <>
+      {emConferencia && (
+        <div className="-mx-5 -mt-5 mb-3 flex items-center gap-2 bg-blue-600 px-5 py-2 text-sm font-bold text-white">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-white" aria-hidden="true" />
+          <Icon name="clipboard" className="h-4 w-4" />
+          Em conferência
+          <span className="truncate text-xs font-medium text-blue-100">· números a ser conferidos na central</span>
+        </div>
+      )}
+      {op.conferencia?.estado === 'concluida' && (
+        <div className="-mx-5 -mt-5 mb-3 flex items-center gap-2 rounded-t-xl bg-emerald-50 px-5 py-2 text-sm font-bold text-emerald-700">
+          <Icon name="check" className="h-4 w-4" />
+          Conferida na central
+        </div>
+      )}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="text-base font-extrabold leading-tight text-slate-800">{op.navio}</div>
