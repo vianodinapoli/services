@@ -1,9 +1,14 @@
 'use client';
 
-import { PageLoader } from '@/components/loaders';
+import { CabecalhoEsq, Esqueleto, GenericoEsq } from '@/components/esqueletos';
 
-/** Ao mudar de página: mostra o nome do que se tocou no menu (guardado pelo NavProgress). */
+/** Ao mudar de página: o menu fica e o conteúdo aparece em esqueleto, com o nome do que se tocou. */
 export default function Loading() {
   const destino = typeof window === 'undefined' ? '' : (window as unknown as { __destino?: string }).__destino ?? '';
-  return <PageLoader text="A abrir" sub={destino || 'A carregar'} />;
+  return (
+    <Esqueleto>
+      <CabecalhoEsq titulo={destino || undefined} />
+      <GenericoEsq />
+    </Esqueleto>
+  );
 }
