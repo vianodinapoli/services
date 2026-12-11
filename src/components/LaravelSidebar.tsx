@@ -11,7 +11,10 @@ import { meusInternos } from '@/lib/internosApi';
 const GRUPOS = [
   {
     titulo: 'Descarga / Navio',
-    itens: [{ href: '/operacoes', label: 'Operações', icon: 'anchor' as const, match: ['/operacoes'], permissao: [DESCARGAS] }],
+    itens: [
+      { href: '/operacoes', label: 'Operações', icon: 'anchor' as const, match: ['/operacoes'], permissao: [DESCARGAS] },
+      { href: '/operacoes/arquivadas', label: 'Operações arquivadas', icon: 'archive' as const, match: ['/operacoes/arquivadas'], permissao: [DESCARGAS], sub: true },
+    ],
   },
   {
     titulo: 'Operações / Combustível',
@@ -217,7 +220,8 @@ export default function Sidebar({ user, permissoes }: { user: { name: string; ro
               {g.itens.map((i, n) => {
                 const sub = 'sub' in i && i.sub && n > 0;
                 const ativo = i.match.some((r) => pathname === r || (!('exacto' in i && i.exacto) && pathname.startsWith(r + '/')))
-                  && !(i.href === '/pedidos-internos' && ['/pedidos-internos/novo', '/pedidos-internos/pendentes'].includes(pathname));
+                  && !(i.href === '/pedidos-internos' && ['/pedidos-internos/novo', '/pedidos-internos/pendentes'].includes(pathname))
+                  && !(i.href === '/operacoes' && (pathname === '/operacoes/arquivadas' || pathname.startsWith('/operacoes/arquivadas/')));
                 return (
                   <Link
                     key={i.href}

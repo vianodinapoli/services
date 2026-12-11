@@ -194,3 +194,80 @@ export type RelatorioConfirmados = {
   /** Total do plano (BL), em t */
   plano_ton?: number | null;
 };
+/** Operação arquivada, como aparece nos cards (só consulta). */
+export interface OperacaoArquivada {
+  id: number;
+  navio: string;
+  empresa: string;
+  bl: string | null;
+  arquivada_em: string | null;
+  primeiro: string | null;
+  ultimo: string | null;
+  camioes: number;
+  esperado_ton: number;
+  recebido_ton: number;
+  pct: number;
+  produtos: string[];
+  conferida: boolean;
+}
+
+/** Resumo de uma operação arquivada: os mesmos números do relatório da central. */
+export interface ResumoArquivada {
+  id: number;
+  navio: string;
+  empresa: string;
+  bl: string | null;
+  factura: string | null;
+  data_chegada: string | null;
+  iniciada_em: string | null;
+  iniciada_por: string | null;
+  arquivada_em: string | null;
+  arquivada_por: string | null;
+  locais: string[];
+  conferencia: { estado: 'em_curso' | 'concluida'; em: string | null } | null;
+  observacoes: string | null;
+  resumo: {
+    esperado_ton: number;
+    porto_ton: number;
+    balanca_ton: number;
+    falta_ton: number;
+    lancado_pct: number;
+    progresso: number;
+    camioes: number;
+    confirmados: number;
+    por_confirmar: number;
+    divergencias: number;
+    atrasos_just: number;
+    atrasos_sem: number;
+    editados: number;
+    central: number;
+    tempo_medio: number | null;
+    ciclo_medio: number | null;
+    liquido_medio: number | null;
+    dif_peso_kg: number;
+    sacos: number;
+    primeiro: string | null;
+    ultimo: string | null;
+  };
+  produtos: {
+    nome: string;
+    unidade_label: string;
+    plano: number;
+    registado: number;
+    confirmado: number;
+    dif: number;
+    plano_ton: number;
+    porto_ton: number;
+    confirmado_ton: number;
+  }[];
+  transportadoras: {
+    nome: string;
+    camioes: number;
+    confirmados: number;
+    sacos: number;
+    porto_ton: number;
+    balanca_ton: number;
+    tempo_medio: number | null;
+    divergencias: number;
+  }[];
+}
