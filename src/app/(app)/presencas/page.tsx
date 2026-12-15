@@ -46,6 +46,7 @@ const campo = 'h-12 w-full rounded-lg border border-gray-300 bg-white px-3 text-
 
 export default function PresencasPage() {
   const [ecra, setEcra] = useState<Ecra>(null);
+  const [camara, setCamara] = useState(false); // só liga quando o porteiro toca no ícone
   const [hoje, setHoje] = useState<Hoje | null>(null);
   const [naFila, setNaFila] = useState(0);
   const [aOcupar, setAOcupar] = useState(false); // a escolher viatura ou a fazer bafómetro: não limpa o ecrã
@@ -87,14 +88,15 @@ export default function PresencasPage() {
     try {
       const r = await lerCartao(texto);
       if ('tipo' in r && r.tipo === 'visitante') {
-        apito(r.accao !== 'repetida');
+        apito(true);
         setEcra({ tipo: 'visitante', v: r });
         if (r.accao === 'livre') {
           // Fica no ecrã até gravar ou cancelar
           setAOcupar(true);
           if (limpar.current) clearTimeout(limpar.current);
         } else {
-          agendarLimpeza(8000);
+          // Em uso: mostra a visita e o botão «Dar saída»; sai sozinho se ninguém tocar
+          agendarLimpeza(30000);
         }
         actualizar();
         return;
@@ -163,7 +165,7 @@ export default function PresencasPage() {
   const l = ecra?.tipo === 'leitura' ? ecra.l : null;
   const vis = ecra?.tipo === 'visitante' ? ecra.v : null;
   const cor = !ecra ? 'border-slate-200 bg-white'
-    : vis ? (vis.accao === 'livre' ? 'border-blue-300 bg-blue-50' : vis.accao === 'saida' ? 'border-sky-300 bg-sky-50' : vis.accao === 'repetida' ? 'border-slate-300 bg-slate-50' : 'border-emerald-300 bg-emerald-50')
+    : vis ? (vis.accao === 'livre' || vis.accao === 'em_uso' ? 'border-blue-300 bg-blue-50' : vis.accao === 'saida' ? 'border-sky-300 bg-sky-50' : 'border-emerald-300 bg-emerald-50')
     : ecra.tipo === 'erro' ? 'border-red-300 bg-red-50'
     : ecra.tipo === 'offline' ? 'border-amber-300 bg-amber-50'
     : l!.accao === 'repetida' ? 'border-slate-300 bg-slate-50'
@@ -176,7 +178,27 @@ export default function PresencasPage() {
       <PageHeader title="Presenças" subtitle="Leitura dos cartões de acesso" />
       <div className="grid gap-4 p-3 md:grid-cols-[1.25fr_1fr] md:p-5" style={{ minHeight: 'calc(100dvh - 72px)' }}>
         <div className="h-[46vh] md:h-[calc(100dvh-110px)]">
-          <LeitorQr onLer={onLer} parado={aOcupar} />
+          {camara ? (
+            <div className="relative h-full w-full">
+              <LeitorQr onLer={onLer} parado={aOcupar} />
+              <button type="button" onClick={() => setCamara(false)}
+                className="absolute left-4 top-12 rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-slate-800 shadow active:scale-95">
+                Fechar câmara
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setCamara(true)}
+              className="flex h-full w-full flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 text-slate-700 active:scale-[0.99]">
+              <span className="flex h-36 w-36 items-center justify-center rounded-full bg-accent text-white shadow-lg md:h-44 md:w-44">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-20 w-20 md:h-24 md:w-24" aria-hidden="true">
+                  <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
+                  <rect x="8" y="8" width="3" height="3" /><rect x="13" y="8" width="3" height="3" /><rect x="8" y="13" width="3" height="3" /><path d="M13 13h3v3" />
+                </svg>
+              </span>
+              <span className="text-xl font-bold">Ler cartão</span>
+              <span className="text-sm text-slate-500">Toque para abrir a câmara</span>
+            </button>
+          )}
         </div>
 
         <div className="flex flex-col gap-3">
@@ -202,7 +224,13 @@ export default function PresencasPage() {
                 onCancelar={() => { setAOcupar(false); setEcra(null); }}
               />
             )}
-            {vis && vis.accao !== 'livre' && vis.visita && <ResultadoVisitante l={vis} />}
+            {vis && vis.accao !== 'livre' && vis.visita && (
+              <ResultadoVisitante
+                l={vis}
+                onSaida={(r) => { apito(true); setEcra({ tipo: 'visitante', v: r }); agendarLimpeza(8000); actualizar(); }}
+                onFechar={() => { if (limpar.current) clearTimeout(limpar.current); setEcra(null); }}
+              />
+            )}
             {l && (
               <div>
                 <div className="flex items-center gap-4">

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   atribuirVisitante,
+  darSaidaVisitante,
   pessoasParaVisita,
   reduzirFoto,
   type LeituraVisitante,
@@ -128,9 +129,28 @@ export function AtribuirVisitante({ leitura, onFeito, onCancelar }: {
   );
 }
 
-/** Depois de atribuir, ou ao ler um cartão em uso (saída). */
-export function ResultadoVisitante({ l }: { l: LeituraVisitante }) {
+/** Depois de atribuir, ao ler um cartão em uso (só ver + «Dar saída») e depois da saída. */
+export function ResultadoVisitante({ l, onSaida, onFechar }: {
+  l: LeituraVisitante;
+  onSaida?: (r: LeituraVisitante) => void;
+  onFechar?: () => void;
+}) {
   const v = l.visita!;
+  const [aSair, setASair] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+
+  const darSaida = async () => {
+    setErro(null);
+    setASair(true);
+    try {
+      onSaida?.(await darSaidaVisitante(v.id));
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Não foi possível registar a saída.');
+    } finally {
+      setASair(false);
+    }
+  };
+
   return (
     <div className="text-center">
       <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Visitante · {l.cartao.codigo}</div>
@@ -152,7 +172,19 @@ export function ResultadoVisitante({ l }: { l: LeituraVisitante }) {
           <div className="mt-1 text-sm text-sky-700">Esteve {v.duracao}. O cartão {l.cartao.codigo} ficou livre.</div>
         </>
       )}
-      {l.accao === 'repetida' && <div className="mt-3 text-xl font-bold text-slate-600">Cartão atribuído agora mesmo ({v.entrada})</div>}
+      {l.accao === 'em_uso' && (
+        <>
+          <div className="mt-3 text-2xl font-extrabold text-blue-800">No recinto desde {v.entrada}</div>
+          <div className="mt-1 text-sm text-blue-700">Há {v.duracao}</div>
+          {erro && <div className="mt-2 rounded-lg bg-red-50 p-2 text-sm font-semibold text-red-700">{erro}</div>}
+          <div className="mt-4 flex gap-2">
+            <button type="button" onClick={onFechar} className="h-14 flex-1 rounded-lg border border-slate-300 bg-white font-semibold text-slate-600">Fechar</button>
+            <button type="button" disabled={aSair} onClick={darSaida} className="h-14 flex-[2] rounded-lg bg-sky-600 text-lg font-bold text-white disabled:opacity-60">
+              {aSair ? 'A registar…' : 'Dar saída'}
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

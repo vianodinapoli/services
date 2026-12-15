@@ -27,7 +27,7 @@ export type Hoje = {
 
 export type LeituraVisitante = {
   tipo: 'visitante';
-  accao: 'livre' | 'saida' | 'repetida' | 'atribuido';
+  accao: 'livre' | 'em_uso' | 'saida' | 'atribuido';
   cartao: { codigo: string; token: string };
   visita: {
     id: number; nome: string; motivo: string; visitado: string | null; matricula: string | null;
@@ -68,6 +68,7 @@ export const registarBafometro = (d: { pessoa_id: number; valor: number; observa
 export const pessoasParaVisita = () => pedir<PessoaVisitada[]>(`${URL_PRESENCAS}/visitas/pessoas`);
 export const atribuirVisitante = (d: { cartao: string; nome: string; motivo: string; visitado_id?: number; matricula?: string; foto_viatura?: string }) =>
   pedir<LeituraVisitante>(`${URL_PRESENCAS}/visitas`, d);
+export const darSaidaVisitante = (visitaId: number) => pedir<LeituraVisitante>(`${URL_PRESENCAS}/visitas/${visitaId}/saida`, {});
 
 /** Foto da câmara → JPEG reduzido (cabe no envio e chega depressa). */
 export function reduzirFoto(f: File, max = 1280): Promise<string> {
