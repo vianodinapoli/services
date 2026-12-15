@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import ObservacoesCampo from '@/components/ObservacoesCampo';
 import MotoristaInput from '@/components/MotoristaInput';
 import type { Item } from '@/lib/laravel-types';
+import { registarNaFila } from '@/lib/offline';
+import { urlEditar } from '@/lib/useFila';
 
 export type DadosCamiao = {
   id: number;
@@ -83,37 +85,32 @@ export default function FormEditarCamiao({
     };
 
     try {
-      const res = await fetch(`/api/laravel/discharges/${camiao.id}/editar`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(corpo),
-      });
+      // Fica primeiro no tablet; sem rede é enviada quando ela voltar
+      const operacaoId = Number(voltarHref.match(/operacoes\/(\d+)/)?.[1] ?? 0);
+      const r = await registarNaFila(urlEditar(camiao.id), corpo, `${corpo.matricula} · edição`, operacaoId);
 
-      if (res.status === 401) {
-        router.push('/login');
+      if (r.r === 'sessao') {
+        router.push('/login'); // fica na fila e é enviada depois de entrar
         return;
       }
-      if (res.status === 403) {
-        setErro('Não tem permissão para editar este registo.');
-        return;
-      }
-      if (!res.ok) {
-        const j = await res.json().catch(() => ({}));
-        if (j?.errors && typeof j.errors === 'object') {
-          const mapa: Record<string, string> = {};
-          for (const [k, v] of Object.entries(j.errors)) mapa[k] = Array.isArray(v) ? String(v[0]) : String(v);
-          setErros(mapa);
-        }
-        setErro(j?.message ?? `Erro ${res.status} ao guardar as alterações.`);
+      if (r.r === 'rejeitado') {
+        const mapa: Record<string, string> = {};
+        for (const [k, v] of Object.entries(r.erros ?? {})) if (k !== 'geral') mapa[k] = Array.isArray(v) ? String(v[0]) : String(v);
+        setErros(mapa);
+        setErro(r.msg ?? 'Não foi possível guardar as alterações.');
         return;
       }
 
+      const destino =
+        r.r === 'offline'
+          ? `${voltarHref}${voltarHref.includes('?') ? '&' : '?'}ok=${encodeURIComponent('Sem rede: a edição ficou guardada no tablet e é enviada quando a rede voltar.')}`
+          : voltarHref;
       iniciar(() => {
-        router.push(voltarHref);
+        router.push(destino);
         router.refresh();
       });
     } catch {
-      setErro('Sem ligação ao servidor. Verifique a rede e tente novamente.');
+      setErro('Não foi possível guardar as alterações. Tente de novo.');
     } finally {
       setEnviando(false);
     }

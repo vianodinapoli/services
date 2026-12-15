@@ -177,8 +177,8 @@ export const registarDescarga = (payload: Record<string, unknown>, operationId: 
   guardarEEnviar({ payload, operationId, resumo });
 
 /** O mesmo para outros registos (ex.: pedidos de combustível). */
-export const registarNaFila = (url: string, payload: Record<string, unknown>, resumo: string) =>
-  guardarEEnviar({ url, payload, operationId: 0, resumo });
+export const registarNaFila = (url: string, payload: Record<string, unknown>, resumo: string, operationId = 0) =>
+  guardarEEnviar({ url, payload, operationId, resumo });
 
 async function guardarEEnviar(
   dados: Pick<ItemFila, 'payload' | 'operationId' | 'resumo' | 'url'>,

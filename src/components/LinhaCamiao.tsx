@@ -8,6 +8,8 @@ import DetalheCamiao from '@/components/DetalheCamiao';
 import FeitoAnimado from '@/components/FeitoAnimado';
 import { fmt, STATUS_COLOR, STATUS_LABEL, type DischargeList } from '@/lib/laravel-types';
 import { horaMaputo } from '@/lib/tempos';
+import { registarNaFila } from '@/lib/offline';
+import { urlEditar, urlSaidaPorto, useFila } from '@/lib/useFila';
 
 type Camiao = DischargeList['data'][number];
 
@@ -49,10 +51,17 @@ export default function LinhaCamiao({
   const moveu = useRef(false); // houve arrasto: o toque não abre os detalhes
   const inicio = useRef<{ x: number; y: number; id: number; largura: number; ativo: boolean } | null>(null);
 
+  // Acções deste camião guardadas no tablet e ainda não enviadas (sem rede)
+  const fila = useFila();
+  const saidaNaFila = fila.find((i) => i.url === urlSaidaPorto(d.id));
+  const edicaoNaFila = fila.find((i) => i.url === urlEditar(d.id));
+  // Saída do porto feita sem rede: o camião já conta como em trânsito neste tablet
+  const status = saidaNaFila && d.status === 'loaded' ? 'in_transit' : d.status;
+
   const ocupado = enviando || pendente || feito;
   // Só um camião "Carregado" pode ser deslizado (2.º agente: saiu do porto).
   // A chegada à balança e a saída da descarga são automáticas, feitas pela pesagem.
-  const carregado = d.status === 'loaded';
+  const carregado = status === 'loaded';
   const podeDeslizar = carregado && !ocupado;
 
   // Quando o estado muda (depois de actualizar a lista), a linha volta à posição normal.
@@ -61,7 +70,7 @@ export default function LinhaCamiao({
     setDx(0);
     setPassou(false);
     setErro(null);
-  }, [d.status]);
+  }, [status]);
 
   function repor() {
     dxRef.current = 0;
@@ -74,27 +83,26 @@ export default function LinhaCamiao({
     setErro(null);
     setEnviando(true);
     try {
-      const res = await fetch(`/api/laravel/discharges/${d.id}/saiu-porto`, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-      });
-      if (res.status === 401) {
-        router.push('/login');
-        return;
-      }
-      if (!res.ok) {
-        const j = await res.json().catch(() => ({}));
-        setErro(j?.errors?.status?.[0] ?? j?.message ?? `Erro ${res.status} ao registar a saída do porto.`);
-        repor();
-        // 422 = já tinha sido registado noutro tablet: actualiza a linha
-        if (res.status === 422) iniciar(() => router.refresh());
-        return;
-      }
-      // Sucesso: mostra a animação "Em trânsito!" e só actualiza a lista quando ela acabar
+      // Fica primeiro no tablet, com a hora do deslize; sem rede é enviado quando ela voltar
+      const r = await registarNaFila(
+        urlSaidaPorto(d.id),
+        { em: new Date().toISOString() },
+        `${d.matricula} · saiu do porto`,
+        operacaoId,
+      );
       repor();
-      setFeito(true);
+      if (r.r === 'ok') {
+        // Mostra a animação "Em trânsito!" e só actualiza a lista quando ela acabar
+        setFeito(true);
+      } else if (r.r === 'sessao') {
+        router.push('/login'); // fica na fila e é enviado depois de entrar
+      } else if (r.r === 'rejeitado') {
+        setErro(r.erros?.status?.[0] ?? r.msg ?? 'Não foi possível registar a saída do porto.');
+        iniciar(() => router.refresh());
+      }
+      // offline: ficou guardado; a linha mostra «por enviar» até seguir para o servidor
     } catch {
-      setErro('Sem ligação ao servidor. Verifique a rede e tente novamente.');
+      setErro('Não foi possível registar a saída do porto. Tente de novo.');
       repor();
     } finally {
       setEnviando(false);
@@ -243,10 +251,16 @@ export default function LinhaCamiao({
               {d.matricula}
             </span>
             <span
-              className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_COLOR[d.status]}`}
+              className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_COLOR[status]}`}
             >
-              {STATUS_LABEL[d.status]}
+              {STATUS_LABEL[status]}
             </span>
+            {[saidaNaFila, edicaoNaFila].map(
+              (it) =>
+                it && (
+                  <PorEnviar key={it.uuid} erro={it.estado === 'erro' ? it.erro : undefined} texto={it === edicaoNaFila ? 'Edição por enviar' : 'Por enviar'} />
+                ),
+            )}
             {d.lancado_central && (
               <span title="Lançado directamente da Central, sem saída do porto" className="whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
                 Lançado da central
@@ -385,5 +399,31 @@ export default function LinhaCamiao({
           document.body,
         )}
     </li>
+  );
+}
+/** Etiqueta das acções guardadas no tablet que ainda não chegaram ao servidor. */
+export function PorEnviar({ texto = 'Por enviar', erro }: { texto?: string; erro?: string }) {
+  return (
+    <span
+      title={erro ? `Não enviado: ${erro}` : 'Guardado no tablet. É enviado sozinho quando houver rede.'}
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+        erro ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-800'
+      }`}
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
+        {erro ? (
+          <>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v5M12 16h.01" />
+          </>
+        ) : (
+          <>
+            <path d="M7 18a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 8.5a4 4 0 0 1 0 8" />
+            <path d="M12 12v6M9.5 15.5 12 18l2.5-2.5" />
+          </>
+        )}
+      </svg>
+      {erro ? 'Não enviado' : texto}
+    </span>
   );
 }

@@ -7,6 +7,7 @@ import PageHeader from '@/components/PageHeader';
 import AvisoPlaneada from '@/components/AvisoPlaneada';
 import FlashToast from '@/components/FlashToast';
 import AtualizarAuto from '@/components/AtualizarAuto';
+import CamioesPorEnviar from '@/components/CamioesPorEnviar';
 import LinhaCamiao from '@/components/LinhaCamiao';
 import FormPesquisaAuto from '@/components/FormPesquisaAuto';
 import { Icon } from '@/components/icons';
@@ -533,6 +534,9 @@ export default async function OperacaoPage({
               </span>
             </div>
           </div>
+
+          {/* Camiões registados neste tablet sem rede, ainda por enviar */}
+          <CamioesPorEnviar operacaoId={op.id} />
 
           {/* Camiões: uma linha por camião, empilhadas */}
           <ul className="space-y-3">

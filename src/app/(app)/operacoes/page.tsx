@@ -3,6 +3,7 @@ import { laravel } from '@/lib/laravel';
 import PageHeader from '@/components/PageHeader';
 import Notificacoes from '@/components/Notificacoes';
 import OpCard from '@/components/OpCard';
+import { GuardarPaginas } from '@/components/Offline';
 import { Icon } from '@/components/icons';
 import { fmt, type Operation, type OperacaoArquivada } from '@/lib/laravel-types';
 
@@ -22,6 +23,14 @@ export default async function OperacoesPage() {
       <div className="px-6 pt-4 empty:hidden">
         <Notificacoes para="quando uma operação for planeada, iniciada ou terminada, quando um camião sair do porto, se atrasar ou terminar a descarga, e às 07:00 e 19:00 para conferir o turno" />
       </div>
+
+      {/* Para o cais sem rede: cada operação em curso e o formulário de novo camião ficam guardados */}
+      <GuardarPaginas
+        urls={[
+          '/operacoes',
+          ...operations.filter((o) => o.status === 'active').flatMap((o) => [`/operacoes/${o.id}`, `/operacoes/${o.id}/novo`]),
+        ]}
+      />
 
       <div className="p-6">
         {operations.length === 0 ? (

@@ -20,7 +20,7 @@ export default function CartaNovaAviso({ operationId, matricula }: { operationId
   if (erro) {
     return (
       <div className="rounded-lg border border-orange-300 bg-orange-50 p-3 text-sm text-orange-800">
-        Não foi possível verificar a matrícula na lista de camiões (DO). Confirme a ligação ou volte a iniciar sessão.
+        Sem ligação: não foi possível verificar a matrícula na lista de camiões (DO). Pode registar na mesma e confirmar a matrícula quando a ligação voltar.
       </div>
     );
   }

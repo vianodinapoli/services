@@ -3,7 +3,7 @@
 //   A cópia guardada só é usada se a rede falhar ou o servidor responder com erro (ex.: Laravel em baixo).
 // - Nunca toca em /api/. Os lançamentos pendentes vivem em IndexedDB (lib/offline.ts).
 // - O handler de fetch também é exigido pelo Chrome para oferecer a instalação.
-const V = 'fem-v3'; // mudar apaga as cópias guardadas pela versão anterior
+const V = 'fem-v4'; // mudar apaga as cópias guardadas pela versão anterior
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -14,18 +14,38 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+// Janelas abertas a partir de uma cópia guardada (sem rede): id do cliente -> hora da cópia
+const daCopia = new Map();
+
 self.addEventListener('message', (event) => {
   const d = event.data || {};
   if (d.tipo === 'cachear') event.waitUntil(cachear(d.urls || []));
   if (d.tipo === 'limpar') event.waitUntil(caches.delete(V)); // chamar ao terminar sessão
+  // A página pergunta se veio da rede ou de uma cópia guardada (para a faixa «Sem rede»)
+  if (d.tipo === 'origem' && event.source) {
+    event.source.postMessage({ tipo: 'origem', copia: daCopia.get(event.source.id) || null });
+  }
 });
 
+// Guarda a página e os ficheiros de que ela precisa para funcionar (JS/CSS do Next),
+// senão uma página guardada abriria sem botões a funcionar.
 async function cachear(urls) {
   const c = await caches.open(V);
   for (const u of urls) {
     try {
       const r = await fetch(u, { credentials: 'same-origin' });
-      if (r.ok && !r.redirected) await c.put(u, r);
+      if (!r.ok || r.redirected) continue;
+      const html = await r.clone().text();
+      if (temErro(html)) continue; // a central não respondeu: mantém a cópia boa que houver
+      await c.put(u, r);
+      const estaticos = new Set(html.match(/\/_next\/static\/[^"'\s)\\]+/g) || []);
+      for (const e of estaticos) {
+        if (await c.match(e)) continue;
+        try {
+          const f = await fetch(e);
+          if (f.ok && /immutable/i.test(f.headers.get('Cache-Control') || '')) await c.put(e, f);
+        } catch { /* sem rede */ }
+      }
     } catch { /* sem rede */ }
   }
 }
@@ -57,21 +77,42 @@ self.addEventListener('fetch', (event) => {
       for (let tentativa = 0; tentativa < 3; tentativa++) {
         try {
           const r = await fetch(req);
-          if (r.ok) {
-            if (!r.redirected) { const c = await caches.open(V); c.put(req, r.clone()); }
-            return r;
+          // Servidor em baixo e a app mandou para o login: é uma falha, não uma página válida
+          let falhou = r.redirected && new URL(r.url).searchParams.get('erro') === 'servidor';
+          let resposta = r;
+          if (r.ok && !falhou && (r.headers.get('content-type') || '').includes('text/html')) {
+            // A página chega com 200 e o erro vem lá dentro (carregamento progressivo do Next):
+            // é preciso lê-la toda para saber se a central respondeu.
+            const html = await r.text();
+            falhou = temErro(html);
+            resposta = new Response(html, { status: r.status, statusText: r.statusText, headers: r.headers });
           }
-          return (await copiaGuardada(req)) || r;
+          if (resposta.ok && !falhou) {
+            if (!r.redirected) { const c = await caches.open(V); await c.put(req, resposta.clone()); }
+            return resposta;
+          }
+          const copia = await copiaGuardada(req);
+          if (copia && event.resultingClientId) daCopia.set(event.resultingClientId, copia.headers.get('date') || '');
+          return copia || resposta;
         } catch {
           if (tentativa < 2) await esperar(tentativa === 0 ? 1500 : 3000);
         }
       }
-      return (await copiaGuardada(req)) || paginaSemRede();
+      const copia = await copiaGuardada(req);
+      if (copia) {
+        if (event.resultingClientId) daCopia.set(event.resultingClientId, copia.headers.get('date') || '');
+        return copia;
+      }
+      return paginaSemRede();
     })());
   }
 });
 
 const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+// Erro de um componente do servidor dentro da página (ex.: a central não respondeu): o Next
+// escreve-o no HTML como «N:E{"digest":"…"}». Uma página assim nunca se guarda nem se prefere à cópia.
+const temErro = (html) => /:E\{\\"digest\\":/.test(html);
 
 // A mesma página; se não houver, a mesma página com outros filtros (?data=…)
 async function copiaGuardada(req) {
@@ -87,7 +128,7 @@ function paginaSemRede() {
 h1{font-size:1.35rem;margin:.5rem 0}p{color:#475569;line-height:1.5}
 button,a{display:block;width:100%;box-sizing:border-box;margin-top:.75rem;padding:.9rem;border-radius:.9rem;font-size:1rem;font-weight:600;text-decoration:none;cursor:pointer}
 button{border:0;background:#1e3a8a;color:#fff}a{border:1px solid #cbd5e1;color:#334155;background:#fff}</style></head>
-<body><div class="c"><div style="font-size:2.5rem">📡</div><h1>Sem ligação à internet</h1>
+<body><div class="c"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 3.4-2M13.7 10.3A10 10 0 0 1 19 12.5M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg><h1>Sem ligação à internet</h1>
 <p>A rede caiu e esta página ainda não estava guardada no tablet. Assim que a rede voltar, a página abre sozinha.</p>
 <p id="e" style="font-size:.85rem">A tentar de novo…</p>
 <button onclick="location.reload()">Tentar agora</button><a href="/">Ir para o início</a></div>
