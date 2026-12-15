@@ -37,6 +37,25 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
   const [matricula, setMatricula] = useState('');
   const [motorista, setMotorista] = useState('');
   const [atrelado, setAtrelado] = useState<'' | 'normal' | 'link'>('');
+  const [assinou, setAssinou] = useState(false);
+
+  // A caixa da assinatura acompanha a largura do ecrã. Só se redimensiona quando a largura muda
+  // (rodar o tablet), e mantém o que já foi assinado: abrir o teclado no Android muda só a altura
+  // da janela e não pode apagar a assinatura.
+  useEffect(() => {
+    const ajustar = () => {
+      const s = sig.current;
+      if (!s) return;
+      const c = s.getCanvas();
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      if (Math.round(c.offsetWidth * ratio) === c.width) return;
+      const tracos = s.toData();
+      s._resizeCanvas();
+      if (tracos.length) s.fromData(tracos);
+    };
+    window.addEventListener('resize', ajustar);
+    return () => window.removeEventListener('resize', ajustar);
+  }, []);
   const [obsKey, setObsKey] = useState(0);
   const [guia, setGuia] = useState('');
   const [guiaEstado, setGuiaEstado] = useState<
@@ -120,6 +139,7 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
     setObsKey((k) => k + 1);
     setErrors({});
     sig.current?.clear();
+    setAssinou(false);
   }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -314,16 +334,23 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
                     setAtrelado(v);
                     setErrors(({ tipo_atrelado: _, ...resto }) => resto);
                   }}
-                  className={`flex h-16 flex-col items-center justify-center rounded-xl border-2 text-base font-bold transition active:scale-[0.98] ${
-                    ativo
-                      ? v === 'link'
-                        ? 'border-accent bg-accent text-white'
-                        : 'border-blue-700 bg-blue-700 text-white'
-                      : 'border-gray-300 bg-white text-slate-700'
-                  }`}
+                  className={`relative flex h-16 flex-col items-center justify-center rounded-xl border-2 text-base font-bold transition active:scale-[0.98] ${
+                    v === 'link'
+                      ? ativo
+                        ? 'border-accent bg-accent text-white shadow-md shadow-red-900/20'
+                        : 'border-red-300 bg-red-50 text-accent'
+                      : ativo
+                        ? 'border-blue-700 bg-blue-700 text-white shadow-md shadow-blue-900/20'
+                        : 'border-blue-300 bg-blue-50 text-blue-800'
+                  } ${atrelado && !ativo ? 'opacity-60' : ''}`}
                 >
+                  {ativo && (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="absolute right-3 top-3 h-5 w-5" aria-hidden="true">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                  )}
                   {rotulo}
-                  <span className={`text-xs font-medium ${ativo ? 'text-white/80' : 'text-gray-500'}`}>{sub}</span>
+                  <span className={`text-xs font-medium ${ativo ? 'text-white/85' : v === 'link' ? 'text-red-700/80' : 'text-blue-700/80'}`}>{sub}</span>
                 </button>
               );
             })}
@@ -402,18 +429,65 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
 
       <section className={card}>
         <h2 className="font-display text-sm font-bold uppercase tracking-wide text-gray-500">Assinatura do motorista</h2>
-        <div className="overflow-x-auto">
+        <div
+          className={`relative select-none overflow-hidden overscroll-contain rounded-xl border-2 border-dashed bg-slate-50 ${
+            err('assinatura') ? 'border-red-400' : 'border-slate-300'
+          }`}
+        >
+          {/* Sem width/height: a biblioteca ajusta o desenho à largura da caixa e à densidade do ecrã */}
           <SignatureCanvas
             ref={sig}
+            clearOnResize={false}
+            // Afinado para o dedo: regista todos os pontos (curvas suaves), traço fino como uma caneta,
+            // e a espessura varia pouco com a velocidade, para não falhar nas curvas rápidas.
+            throttle={0}
+            minDistance={2}
+            minWidth={0.8}
+            maxWidth={2}
+            dotSize={1.6}
+            velocityFilterWeight={0.5}
+            penColor="#0f172a"
+            onBegin={() => {
+              setAssinou(true);
+              setErrors(({ assinatura: _, ...resto }) => resto);
+            }}
             canvasProps={{
-              width: 640,
-              height: 200,
-              style: { width: 640, height: 200, touchAction: 'none' },
-              className: 'rounded-lg border border-gray-300 bg-white',
+              // Sem deslocar a página, sem lupa nem menu de copiar ao segurar o dedo (iPad)
+              style: {
+                display: 'block',
+                width: '100%',
+                height: 260,
+                touchAction: 'none',
+                userSelect: 'none',
+                WebkitUserSelect: 'none',
+                WebkitTouchCallout: 'none',
+              },
+              'aria-label': 'Caixa para a assinatura do motorista',
             }}
           />
+          <div className="pointer-events-none absolute inset-x-6 bottom-12 border-b border-slate-300" />
+          {!assinou && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 text-slate-400">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+              <span className="text-base font-medium">Assinatura</span>
+            </div>
+          )}
         </div>
-        <button type="button" onClick={() => sig.current?.clear()} className="h-11 rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-700">
+        <button
+          type="button"
+          onClick={() => {
+            sig.current?.clear();
+            setAssinou(false);
+          }}
+          className="inline-flex h-11 items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 active:bg-gray-50"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
           Limpar assinatura
         </button>
         {err('assinatura') && <p className="text-sm text-red-600">{err('assinatura')}</p>}
