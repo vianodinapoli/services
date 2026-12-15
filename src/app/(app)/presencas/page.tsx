@@ -75,10 +75,12 @@ export default function PresencasPage() {
     limpar.current = setTimeout(() => { setEcra(null); setOutra(false); setViaturaMsg(null); }, ms);
   };
 
-  const onLer = useCallback(async (texto: string) => {
+  const onLer = useCallback(async (lido: string) => {
     if (aLer.current || aOcupar) return;
+    // Fica só com o código do cartão (a câmara às vezes devolve texto a mais à volta)
+    const texto = lido.match(/FEM[PV]:[A-Za-z0-9]{32}/)?.[0] ?? '';
     const visitante = texto.startsWith('FEMV:');
-    if (!texto.startsWith('FEMP:') && !visitante) {
+    if (!texto) {
       apito(false);
       setEcra({ tipo: 'erro', msg: 'Este código não é um cartão de acesso FEM.' });
       agendarLimpeza(4000);
