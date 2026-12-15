@@ -77,8 +77,9 @@ export default function PresencasPage() {
 
   const onLer = useCallback(async (lido: string) => {
     if (aLer.current || aOcupar) return;
-    // Fica só com o código do cartão (a câmara às vezes devolve texto a mais à volta)
-    const texto = lido.match(/FEM[PV]:[A-Za-z0-9]{32}/)?.[0] ?? '';
+    // Fica só com o código do cartão. Os cartões impressos antes da correcção trazem os códigos
+    // dos cartões anteriores no mesmo QR: o do próprio cartão é o último.
+    const texto = lido.match(/FEM[PV]:[A-Za-z0-9]{32}/g)?.pop() ?? '';
     const visitante = texto.startsWith('FEMV:');
     if (!texto) {
       apito(false);
