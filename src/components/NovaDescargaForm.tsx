@@ -14,8 +14,9 @@ import { nomesParecidos } from '@/lib/parecidas';
 import { Icon } from '@/components/icons';
 const input =
   'h-14 w-full rounded-lg border border-gray-300 bg-white px-4 text-base focus:border-accent focus:outline-none focus:ring-2 focus:ring-red-200';
-/** Atrelado normal leva até 24 sacos (Discharge::LIMITE_ATRELADO_NORMAL no Laravel). */
-const LIMITE_NORMAL = 24;
+/** Limite por defeito de um atrelado normal, em toneladas (DischargeOperation::LIMITE_ATRELADO_T_PADRAO). */
+const LIMITE_T_PADRAO = 28.8;
+const fmtT = (t: number) => t.toLocaleString('pt-PT', { maximumFractionDigits: 2 });
 
 const card = 'space-y-4 rounded-xl border border-[#e9ecef] bg-white p-5';
 
@@ -69,16 +70,20 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
   const err = (k: string) => errors[k]?.[0];
   const hoje = new Date().toLocaleDateString('en-CA');
 
-  // Sacos deste camião, para avisar se o tipo de atrelado não bate certo (como na central)
-  const sacos = operation.items
-    .filter((it) => it.unidade === 'saco')
-    .reduce((t, it) => t + (parseFloat(String(qtys[it.id] ?? '').replace(',', '.')) || 0), 0);
+  // Peso estimado deste camião (sacos × kg do plano), comparado com o limite da operação,
+  // definido na central: normal até esse peso, link acima. Só avisa, não bloqueia (como na central).
+  const limiteT = operation.limite_atrelado_t || LIMITE_T_PADRAO;
+  const estimadoT =
+    operation.items.reduce((t, it) => {
+      const q = parseFloat(String(qtys[it.id] ?? '').replace(',', '.')) || 0;
+      return t + q * (it.unidade === 'tonelada' ? 1000 : it.peso_unitario_kg || 0);
+    }, 0) / 1000;
   const avisoAtrelado =
-    atrelado && sacos > 0
-      ? atrelado === 'normal' && sacos > LIMITE_NORMAL
-        ? `${sacos} sacos é mais do que um atrelado normal (${LIMITE_NORMAL}). Confirme o tipo.`
-        : atrelado === 'link' && sacos <= LIMITE_NORMAL
-          ? `${sacos} sacos não passa de ${LIMITE_NORMAL}. É mesmo um atrelado link?`
+    atrelado && estimadoT > 0
+      ? atrelado === 'normal' && estimadoT > limiteT + 0.0005
+        ? `${fmtT(estimadoT)} t é mais do que um atrelado normal (até ${fmtT(limiteT)} t). Confirme o tipo.`
+        : atrelado === 'link' && estimadoT <= limiteT + 0.0005
+          ? `${fmtT(estimadoT)} t não passa de ${fmtT(limiteT)} t. É mesmo um atrelado link?`
           : null
       : null;
 
@@ -320,8 +325,8 @@ export default function NovaDescargaForm({ operation }: { operation: Operation }
           <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500">Tipo de atrelado</span>
           <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Tipo de atrelado">
             {([
-              ['normal', 'Normal', `até ${LIMITE_NORMAL} sacos`],
-              ['link', 'Link', `mais de ${LIMITE_NORMAL} sacos`],
+              ['normal', 'Normal', `até ${fmtT(limiteT)} t`],
+              ['link', 'Link', `mais de ${fmtT(limiteT)} t`],
             ] as const).map(([v, rotulo, sub]) => {
               const ativo = atrelado === v;
               return (

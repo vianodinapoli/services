@@ -49,6 +49,8 @@ export type Operation = {
   /** Conferência no fim da descarga (marcada na central). */
   conferencia?: { estado: 'em_curso' | 'concluida'; em: string | null } | null;
   esperado_ton: number;
+  /** Atrelado normal até este peso estimado (t); acima é link. Definido na central, por operação. */
+  limite_atrelado_t?: number;
   recebido_ton: number;
   camioes_count: number;
   /** Camiões diferentes (matrículas sem repetir). */
