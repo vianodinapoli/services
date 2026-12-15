@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import PageHeader from '@/components/PageHeader';
 import LeitorQr from '@/components/LeitorQr';
+import { AtribuirVisitante, ResultadoVisitante } from '@/components/PresencaVisitante';
 import { ErroApi } from '@/lib/pedidosApi';
 import {
   enviarFila,
@@ -14,10 +15,12 @@ import {
   registarBafometro,
   type Hoje,
   type Leitura,
+  type LeituraVisitante,
 } from '@/lib/presencasApi';
 
 type Ecra =
   | { tipo: 'leitura'; l: Leitura }
+  | { tipo: 'visitante'; v: LeituraVisitante }
   | { tipo: 'erro'; msg: string }
   | { tipo: 'offline' }
   | null;
@@ -73,7 +76,8 @@ export default function PresencasPage() {
 
   const onLer = useCallback(async (texto: string) => {
     if (aLer.current || aOcupar) return;
-    if (!texto.startsWith('FEMP:')) {
+    const visitante = texto.startsWith('FEMV:');
+    if (!texto.startsWith('FEMP:') && !visitante) {
       apito(false);
       setEcra({ tipo: 'erro', msg: 'Este código não é um cartão de acesso FEM.' });
       agendarLimpeza(4000);
@@ -81,7 +85,21 @@ export default function PresencasPage() {
     }
     aLer.current = true;
     try {
-      const l = await lerCartao(texto);
+      const r = await lerCartao(texto);
+      if ('tipo' in r && r.tipo === 'visitante') {
+        apito(r.accao !== 'repetida');
+        setEcra({ tipo: 'visitante', v: r });
+        if (r.accao === 'livre') {
+          // Fica no ecrã até gravar ou cancelar
+          setAOcupar(true);
+          if (limpar.current) clearTimeout(limpar.current);
+        } else {
+          agendarLimpeza(8000);
+        }
+        actualizar();
+        return;
+      }
+      const l = r as Leitura;
       apito(l.accao !== 'repetida' && !l.atrasado);
       setOutra(false);
       setViaturaMsg(null);
@@ -90,7 +108,10 @@ export default function PresencasPage() {
       agendarLimpeza(l.viaturas.length && l.accao === 'entrada' ? 25000 : 10000);
       actualizar();
     } catch (e) {
-      if (e instanceof ErroApi && e.status === 0) {
+      if (e instanceof ErroApi && e.status === 0 && visitante) {
+        apito(false);
+        setEcra({ tipo: 'erro', msg: 'Sem rede: não é possível atribuir nem devolver cartões de visitante agora. Tente daqui a pouco.' });
+      } else if (e instanceof ErroApi && e.status === 0) {
         guardarNaFila(texto);
         setNaFila(filaPresencas().length);
         apito(true);
@@ -140,7 +161,9 @@ export default function PresencasPage() {
   };
 
   const l = ecra?.tipo === 'leitura' ? ecra.l : null;
+  const vis = ecra?.tipo === 'visitante' ? ecra.v : null;
   const cor = !ecra ? 'border-slate-200 bg-white'
+    : vis ? (vis.accao === 'livre' ? 'border-blue-300 bg-blue-50' : vis.accao === 'saida' ? 'border-sky-300 bg-sky-50' : vis.accao === 'repetida' ? 'border-slate-300 bg-slate-50' : 'border-emerald-300 bg-emerald-50')
     : ecra.tipo === 'erro' ? 'border-red-300 bg-red-50'
     : ecra.tipo === 'offline' ? 'border-amber-300 bg-amber-50'
     : l!.accao === 'repetida' ? 'border-slate-300 bg-slate-50'
@@ -172,6 +195,14 @@ export default function PresencasPage() {
                 <p className="mt-1 text-sm text-amber-700">Fica com a hora de agora e é enviada sozinha quando a rede voltar.</p>
               </div>
             )}
+            {vis && vis.accao === 'livre' && (
+              <AtribuirVisitante
+                leitura={vis}
+                onFeito={(r) => { apito(true); setAOcupar(false); setEcra({ tipo: 'visitante', v: r }); agendarLimpeza(10000); actualizar(); }}
+                onCancelar={() => { setAOcupar(false); setEcra(null); }}
+              />
+            )}
+            {vis && vis.accao !== 'livre' && vis.visita && <ResultadoVisitante l={vis} />}
             {l && (
               <div>
                 <div className="flex items-center gap-4">
@@ -265,6 +296,7 @@ export default function PresencasPage() {
             <div className="flex gap-3">
               <div className="flex-1 rounded-xl bg-emerald-50 p-3 text-center"><div className="text-2xl font-bold text-emerald-700">{hoje?.presentes ?? '–'}</div><div className="text-xs text-emerald-800">presentes</div></div>
               <div className="flex-1 rounded-xl bg-slate-50 p-3 text-center"><div className="text-2xl font-bold text-slate-700">{hoje?.sairam ?? '–'}</div><div className="text-xs text-slate-600">já saíram</div></div>
+              {(hoje?.visitantes ?? 0) > 0 && <div className="flex-1 rounded-xl bg-blue-50 p-3 text-center"><div className="text-2xl font-bold text-blue-700">{hoje!.visitantes}</div><div className="text-xs text-blue-800">visitantes</div></div>}
               {naFila > 0 && <div className="flex-1 rounded-xl bg-amber-50 p-3 text-center"><div className="text-2xl font-bold text-amber-700">{naFila}</div><div className="text-xs text-amber-800">por enviar</div></div>}
             </div>
             {hoje && hoje.ultimos.length > 0 && (

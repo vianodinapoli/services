@@ -21,8 +21,21 @@ export type Leitura = {
 export type Hoje = {
   presentes: number;
   sairam: number;
+  visitantes?: number;
   ultimos: { nome: string; empresa: string; entrada: string | null; saida: string | null; atrasado: boolean }[];
 };
+
+export type LeituraVisitante = {
+  tipo: 'visitante';
+  accao: 'livre' | 'saida' | 'repetida' | 'atribuido';
+  cartao: { codigo: string; token: string };
+  visita: {
+    id: number; nome: string; motivo: string; visitado: string | null; matricula: string | null;
+    entrada: string; saida: string | null; duracao: string; avisos_enviados: number;
+  } | null;
+};
+
+export type PessoaVisitada = { id: number; nome: string; detalhe: string | null; notificacoes: boolean };
 
 async function pedir<T>(url: string, body?: unknown): Promise<T> {
   let res: Response;
@@ -45,12 +58,35 @@ async function pedir<T>(url: string, body?: unknown): Promise<T> {
   return data as T;
 }
 
-export const lerCartao = (codigo: string, em?: string) => pedir<Leitura>(`${URL_PRESENCAS}/scan`, { codigo, em });
+export const lerCartao = (codigo: string, em?: string) => pedir<Leitura | LeituraVisitante>(`${URL_PRESENCAS}/scan`, { codigo, em });
 export const presentesHoje = () => pedir<Hoje>(`${URL_PRESENCAS}/hoje`);
 export const mudarViatura = (registoId: number, viaturaId: number) =>
   pedir<{ ok: boolean; matricula: string; outra_viatura: boolean }>(`${URL_PRESENCAS}/registos/${registoId}/viatura`, { viatura_id: viaturaId });
 export const registarBafometro = (d: { pessoa_id: number; valor: number; observacoes?: string; testemunhas?: string[] }) =>
   pedir<{ ok: boolean; id: number; positivo: boolean }>(`${URL_PRESENCAS}/bafometro`, d);
+
+export const pessoasParaVisita = () => pedir<PessoaVisitada[]>(`${URL_PRESENCAS}/visitas/pessoas`);
+export const atribuirVisitante = (d: { cartao: string; nome: string; motivo: string; visitado_id?: number; matricula?: string; foto_viatura?: string }) =>
+  pedir<LeituraVisitante>(`${URL_PRESENCAS}/visitas`, d);
+
+/** Foto da câmara → JPEG reduzido (cabe no envio e chega depressa). */
+export function reduzirFoto(f: File, max = 1280): Promise<string> {
+  return new Promise((ok, falha) => {
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.75));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); falha(new Error('Não foi possível ler a foto.')); };
+    img.src = url;
+  });
+}
 
 /* ── Leituras feitas sem rede: guardadas no tablet e enviadas quando a rede voltar ── */
 
